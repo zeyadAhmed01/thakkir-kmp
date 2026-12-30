@@ -1,0 +1,13 @@
+{
+  "format": "thakkir.android",
+  "version": 1,
+  "data": {
+    "count": 17,
+    "settings": {
+      "language": "ar",
+      "theme": "system",
+      "largeText": false
+    },
+    "legacy": null
+  }
+}

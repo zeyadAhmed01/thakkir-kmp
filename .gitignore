@@ -1,0 +1,36 @@
+# Gradle, Kotlin and IDE state
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+**/build/
+**/.cxx/
+**/.externalNativeBuild/
+.DS_Store
+
+# Local signing material and credentials
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+keystore.properties
+.env
+.env.*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+*.pem
+*.key
+
+# Personal data, captures and generated packages
+*.db
+*.db-*
+*.sqlite*
+*backup*.json
+*.apk
+*.aab
+*.log
+captures/
+screenshots/
+backups/
