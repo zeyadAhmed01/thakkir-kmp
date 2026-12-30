@@ -35,7 +35,7 @@ class PrayerScreenTest {
             done.performSemanticsAction(SemanticsActions.OnClick)
             compose.onNodeWithText("Cairo").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("Isha").performScrollTo().assertIsDisplayed()
-            compose.onNodeWithTag("nextPrayer").performScrollTo().assertIsDisplayed()
+            assertNextPrayerVisible()
             compose.onNodeWithTag("city").performScrollTo()
             savePreview("en")
             language.performSemanticsAction(SemanticsActions.OnClick)
@@ -44,7 +44,7 @@ class PrayerScreenTest {
             done.performSemanticsAction(SemanticsActions.OnClick)
             compose.onNodeWithText("القاهرة").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("العشاء").performScrollTo().assertIsDisplayed()
-            compose.onNodeWithTag("nextPrayer").performScrollTo().assertIsDisplayed()
+            assertNextPrayerVisible()
             compose.onNodeWithTag("city").performScrollTo()
             savePreview("ar")
             compose.onNodeWithTag("reminderStatus").performScrollTo().assertIsDisplayed()
@@ -57,6 +57,13 @@ class PrayerScreenTest {
         }
         compose.onNodeWithTag("navSebha").performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag("increment").performScrollTo().assertIsDisplayed()
+    }
+
+    private fun assertNextPrayerVisible() {
+        val next = compose.onNodeWithTag("nextPrayer")
+        next.performScrollTo()
+        compose.waitUntil(10000) { next.isDisplayed() }
+        next.assertIsDisplayed()
     }
 
     // Opt-in capture of this activity's Compose content only, never the full display.

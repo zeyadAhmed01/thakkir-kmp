@@ -11,7 +11,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.thakkir.shared.*
 import com.thakkir.shared.data.Theme
 import androidx.compose.ui.semantics.SemanticsActions
-import com.thakkir.shared.ThakkirApp
 import com.thakkir.shared.data.CounterState
 import com.thakkir.shared.data.createSebhaCounter
 import kotlinx.coroutines.runBlocking
@@ -44,6 +43,7 @@ class SettingsTest {
         fun tap(tag: String) = compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
         try {
             compose.waitUntil(15000) { store.state.value is CounterState.Ready }
+            val allowed = (app as ThakkirApplication).reminder.permitted()
             compose.runOnUiThread {
                 compose.activity.setContent {
                     val current by store.state.collectAsState()
@@ -51,7 +51,7 @@ class SettingsTest {
                     var route by remember { mutableStateOf(Destination.Settings) }
                     var transfer by remember { mutableStateOf<Transfer>(Transfer.Idle) }
                     ThakkirApp(prefs.language, store, false, {}, route, { route = it },
-                        transfer = transfer, onBackup = { action ->
+                        notificationsAllowed = allowed, transfer = transfer, onBackup = { action ->
                             transfer = if (action == BackupAction.Import) Transfer.Preview(
                                 com.thakkir.shared.data.reviewBackup(
                                     """{"sebhaProgress":{"3":128},"theme":"dark"}""", store.snapshot(),

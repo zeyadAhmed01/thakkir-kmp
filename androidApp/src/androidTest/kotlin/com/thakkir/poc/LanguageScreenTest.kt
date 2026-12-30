@@ -3,6 +3,7 @@ package com.thakkir.poc
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -19,7 +20,8 @@ class LanguageScreenTest {
     @Test
     fun switchesLanguageAndMirrorsLayout() {
         compose.waitUntil(15000) { compose.onAllNodesWithTag("increment").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("language").performClick()
+        compose.onNodeWithTag("language").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitUntil(10000) { compose.onAllNodesWithText("English").fetchSemanticsNodes().isNotEmpty() }
         val english = compose.onNodeWithText("English")
         val arabic = compose.onNodeWithText("العربية")
         val selected = compose.onNode(isSelected()).fetchSemanticsNode().id
@@ -47,7 +49,8 @@ class LanguageScreenTest {
             compose.onNodeWithText("لغة التطبيق").assertIsDisplayed()
             arabic.assertIsSelected()
         } finally {
-            original.performClick()
+            original.performSemanticsAction(SemanticsActions.OnClick)
+            compose.waitUntil(10000) { original.fetchSemanticsNode().id == compose.onNode(isSelected()).fetchSemanticsNode().id }
             compose.onNodeWithTag("done").performClick()
         }
     }

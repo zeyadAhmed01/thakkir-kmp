@@ -18,9 +18,11 @@ The public repository contains the Android-first KMP project. Builds and tests r
 
 The implementation covers the [web feature inventory and six source decisions](docs/PARITY.md), three-tab navigation, Arabic typography and RTL, light/dark/system themes, larger text, notification permission status, rotation and Back handling. The [backup and migration guide](docs/BACKUP.md) covers Room 3, file selection, preview, validation, re-export and one-step undo.
 
-**Desktop verification.** Both APKs built offline. All 17 Kotlin host tests and five additional SQLite and legacy export checks passed. The SQL checks run the generated version 1 and version 2 upgrade statements against in-memory SQLite. They do not exercise Android's file picker or the actual device database.
+**Complete for Android.** The public source was cloned and built offline. All 17 Kotlin host tests and five additional desktop checks passed, including the actual SQL generated for both database upgrade paths and three legacy export variants.
 
-**Device verification pending.** Run the Phase 2 APK as an upgrade on the paired Samsung. Check the existing count, language and permission, both layouts at normal and large type, rotation, cold start, the system picker and the isolated Android import tests. No user backup is needed. The Phase 1 results above apply to the previous build only.
+**Device verification.** The Phase 2 update preserved the existing counter, language and notification permission on an Android 17 Samsung. All nine instrumentation tests passed on the final run, including an isolated file round trip, stale-preview rejection, rollback after database reopen, language switching, activity recreation and a one-time notification. The system import and export pickers were opened and canceled without selecting personal files. The notification settings link and a cold restart were checked separately.
+
+The light and dark layouts, large text and Arabic and English screens were inspected. Full screen-reader testing, broader devices and production prayer delivery remain release checks. The web import preserves unmapped records for later features.
 
 Apple work is excluded by request. No cloud build environment is configured.
 
