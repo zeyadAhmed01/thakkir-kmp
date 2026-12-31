@@ -77,6 +77,7 @@ class SettingsTest {
             tap("cancelBackup")
             compose.onNodeWithTag("review").assertDoesNotExist()
             tap("prayers")
+            compose.waitUntil(10000) { compose.onNodeWithTag("city").isDisplayed() }
             compose.onNodeWithTag("city").assertIsDisplayed()
             savePreview("prayers-large")
             tap("navSebha")

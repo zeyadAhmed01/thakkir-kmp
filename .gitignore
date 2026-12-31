@@ -34,3 +34,13 @@ GoogleService-Info.plist
 captures/
 screenshots/
 backups/
+
+# Release-candidate credentials and generated signing output
+*.pfx
+*.pass
+*.dpapi
+*.idsig
+*.apks
+*.jarsigner
+*.der
+signing/

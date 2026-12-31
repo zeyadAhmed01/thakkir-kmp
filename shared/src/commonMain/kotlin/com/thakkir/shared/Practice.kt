@@ -118,4 +118,6 @@ data class Device(
     val preview: () -> Unit = {},
     val failed: Boolean = false,
     val planner: PlannerDevice = PlannerDevice(),
+    val version: String = "",
+    val notice: suspend (String) -> String? = { null },
 )

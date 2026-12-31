@@ -2,6 +2,8 @@
 
 Thakkir is an offline Kotlin Multiplatform app for daily worship. The Android development build uses the separate ID `com.thakkir.poc`. Arabic and English interfaces are included.
 
+**Android 0.5.0-rc1** is a local test candidate. [Build, sign and verify it](docs/PHASE-5.md). Thakkir RC uses `com.thakkir.poc.rc` and keeps its data separate from Thakkir Dev. The original production identifier remains reserved.
+
 [Roadmap](ROADMAP.md) · [Feature inventory](docs/PARITY.md) · [Backup format and recovery](docs/BACKUP.md)
 
 ## Using the app
@@ -14,6 +16,12 @@ Thakkir is an offline Kotlin Multiplatform app for daily worship. The Android de
 - See the [Android guide and verification notes](docs/PHASE-3.md) and [content notices](docs/CONTENT.md).
 - **Settings** switches language, follows the system theme or uses a light or dark palette, and offers larger text. The permissions row opens the app’s Android notification settings. Export and import use the local document picker.
 - The app uses Android’s system typefaces for Arabic shaping. The layout mirrors with the selected app language. Theme and text settings persist across launches. Back closes a preview or language picker first, then returns to Sebha from another tab.
+
+## License and privacy
+
+Original Thakkir code and documentation are available under the [MIT license](LICENSE), copyright 2026 Thakkir contributors. The license excludes third-party software, religious texts, datasets and recordings. See the [content register](docs/CONTENT.md), [dependency inventory](androidApp/src/main/assets/licenses/modules.txt) and [packaged notices](androidApp/src/main/assets/licenses). On Android open Settings → Privacy & licenses.
+
+[Privacy and local storage](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
 
 ## Build
 
@@ -33,7 +41,7 @@ The wrapper uses Gradle 9.4.1 with distribution verification. Use JDK 21, Androi
 
 ## Additional PC checks
 
-After the Gradle build, use Node.js 24 or newer to run `node --test tools/check-foundation.mjs tools/check-practice.mjs tools/check-planner.mjs`. This runs the generated Room migration SQL on disposable SQLite databases and checks all three web export variants with synthetic browser storage. It also validates the offline assets, collection IDs and prayer references. Node is optional for Android development.
+After the Gradle build, use Node.js 24 or newer to run `node --test tools/check-foundation.mjs tools/check-practice.mjs tools/check-planner.mjs tools/check-release.mjs`. This runs the generated Room migration SQL on disposable SQLite databases and checks all three web export variants with synthetic browser storage. It also validates offline assets, collection IDs, sampled prayer references, palette contrast and notices. Node is optional for Android development.
 
 ## Device verification
 

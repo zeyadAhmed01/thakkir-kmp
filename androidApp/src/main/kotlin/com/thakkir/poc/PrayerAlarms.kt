@@ -13,6 +13,13 @@ import kotlin.time.Clock
 
 class PrayerReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED -> Unit
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> Unit
+            "com.thakkir.poc.PRAYER" -> if (!intent.hasExtra("id") || !intent.hasExtra("due")) return
+            else -> return
+        }
         val pending = goAsync()
         val app = context.applicationContext as ThakkirApplication
         CoroutineScope(Dispatchers.IO).launch {

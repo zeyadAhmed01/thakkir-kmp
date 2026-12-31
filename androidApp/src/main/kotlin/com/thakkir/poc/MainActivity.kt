@@ -110,8 +110,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by counter.state.collectAsState()
             val saved = (state as? CounterState.Ready)?.preferences
-            val library by produceState<Library>(Library.Loading) {
-                value = withContext(Dispatchers.IO) { runCatching { loadQuran(applicationContext) }.getOrElse { Library.Error } }
+            var destination by rememberSaveable { mutableStateOf(if (intent.getBooleanExtra("planner", false)) Destination.More else Destination.Sebha) }
+            val needsLibrary = destination == Destination.Quran || destination == Destination.Adhkar ||
+                destination == Destination.More
+            val library by produceState<Library>(Library.Loading, needsLibrary) {
+                if (needsLibrary && value !is Library.Loaded) {
+                    value = withContext(Dispatchers.IO) { runCatching { app.quran }.getOrElse { Library.Error } }
+                }
             }
             val location = saved?.practice?.place
             val alerts by app.prayers.config.collectAsState()
@@ -152,10 +157,17 @@ class MainActivity : ComponentActivity() {
                 if (Build.VERSION.SDK_INT >= 31) runCatching {
                     startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:$packageName")))
                 }.onFailure { handleReminder(ReminderAction.Settings) }
-            }, heading = heading, compass = { compass = it }, playing = player != null, preview = ::preview, failed = failed, planner = planner)
+            }, heading = heading, compass = { compass = it }, playing = player != null, preview = ::preview, failed = failed,
+                planner = planner, version = "\u2066${BuildConfig.VERSION_NAME} · ${BuildConfig.APPLICATION_ID}\u2069",
+                notice = { name ->
+                    withContext(Dispatchers.IO) {
+                        try {
+                            assets.open("licenses/$name.txt").bufferedReader().use { it.readText() }
+                        } catch (_: java.io.IOException) { null }
+                    }
+                })
             val language = saved?.language ?: app.initial
             var picking by rememberSaveable { mutableStateOf(false) }
-            var destination by rememberSaveable { mutableStateOf(if (intent.getBooleanExtra("planner", false)) Destination.More else Destination.Sebha) }
             val reminderState by reminder.state.collectAsState()
             val transfer by app.backups.state.collectAsState()
             BackHandler(enabled = picking || destination != Destination.Sebha) {

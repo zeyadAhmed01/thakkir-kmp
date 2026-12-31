@@ -107,7 +107,7 @@ internal fun TextCollection(ar: Boolean, dua: Boolean, p: Practice, counter: Seb
                 labels.forEach { (id, label) ->
                     if (id != "q" || dua) Pill(label, "book$id", tab == id) { tab = id; query = "" }
                 }
-                Pill("★", "favorites", favorites) { favorites = !favorites }
+                Pill(if (favorites) ar.tr("All", "الكل") else ar.tr("★ Saved", "★ المفضلة"), "favorites", favorites) { favorites = !favorites }
             }
             Field(ar, ar.tr("Arabic words or reference number", "ابحث بالنص العربي أو الرقم"), "lookup", query, 100) { query = it }
             val failed = if (tab == "q") device.library == Library.Error else ready && books == null

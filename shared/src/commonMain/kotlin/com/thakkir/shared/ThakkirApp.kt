@@ -76,7 +76,7 @@ fun ThakkirApp(
                             saved.count, counter, device, notificationsAllowed) { onReminder(ReminderAction.Settings) }
                         Destination.Settings -> if (saved != null) {
                             SettingsScreen(language, saved, counter, { showLanguages(true) },
-                                notificationsAllowed, { onReminder(ReminderAction.Settings) }, transfer, onBackup)
+                                notificationsAllowed, { onReminder(ReminderAction.Settings) }, transfer, onBackup, device)
                         } else if (state == CounterState.StorageError) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Pill(language.sebha.retry, "retry", true, counter::retry)

@@ -64,9 +64,11 @@ private fun SettingRow(ar: Boolean, tag: String, title: String, detail: String =
 internal fun SettingsScreen(
     language: AppLanguage, state: CounterState.Ready, counter: SebhaCounter,
     languagePicker: () -> Unit, allowed: Boolean, permissions: () -> Unit,
-    transfer: Transfer, backup: (BackupAction) -> Unit,
+    transfer: Transfer, backup: (BackupAction) -> Unit, device: Device,
 ) {
     val ar = language.rtl
+    var about by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (about) About(ar, device) { about = false }
     val prefs = state.preferences
     val palette = LocalPalette.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -142,6 +144,9 @@ internal fun SettingsScreen(
                         backup(BackupAction.Undo)
                     }
                 }
+            }
+            Group(ar, ar.tr("About Thakkir", "عن ذَكِّر")) {
+                SettingRow(ar, "about", ar.tr("Privacy & licenses", "الخصوصية والتراخيص"), device.version) { about = true }
             }
         }
     }

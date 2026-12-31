@@ -33,3 +33,18 @@ Source Arabic texts and reference numbers come from [Hadith API](https://github.
 To reproduce the data locally, place those two files in a directory and run `node tools/prepare-hadith.mjs <directory>` from the project root. The script refuses a changed source digest. It keeps each record containing Arabic script and writes its ID, section and text to two gzip parts per collection. The reader checks all four uncompressed hashes before display. Only the search index normalizes Arabic letters, digits and vowel marks.
 
 Supplications contains 40 whole verses from the verified Tanzil reader, 106 entries in Bukhari's Invocations section and 124 entries in Muslim's remembrance and supplication section. These sections include related narrations. This edition replaces the legacy Hisn compilation, whose distribution terms were unclear. Review the content with qualified reviewers before publication as a religious reference.
+
+## Candidate verification
+
+The application uses Android system typefaces. No font files are redistributed. The launcher mark is drawn with vector paths. The [offline notices](../androidApp/src/main/assets/licenses) include the project and dependency licenses, content credits, Tanzil notice and recording attribution. The root MIT license applies to original project code and documentation only.
+
+The Phase 5 check compares selected strings with the bundled Arabic records using a normalized search form. It never rewrites the source records. These references use the packaged API identifiers, which can differ from numbers displayed in the prayer screen.
+
+| Item | Bundled record |
+| --- | --- |
+| Sebha 8 and 16 | Bukhari 7563 and 6326 |
+| Sebha 12 and daily item 22 in each list | Muslim 6913 |
+| Closing post-prayer formula and repetition counts | Muslim 1352 |
+| Seeking forgiveness three times | Muslim 1334 |
+
+Arabic spelling and punctuation were corrected in Sebha items 2, 7, 9, 10, 11 and 14. Existing IDs, saved counts and targets are unchanged. A phrase match does not validate its context, suggested frequency, translation or time of day. For example, daily item 22 appears in both lists. A qualified reviewer should check the evening assignment separately. Treat Sebha goals as adjustable tracking defaults. The inherited source labels and all daily prescriptions still require human review.

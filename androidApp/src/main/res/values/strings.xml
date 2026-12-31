@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Thakkir Dev</string>
+    <string name="app_name" translatable="false">Thakkir Dev</string>
+    <color name="launcher_night">#0B4844</color>
 </resources>

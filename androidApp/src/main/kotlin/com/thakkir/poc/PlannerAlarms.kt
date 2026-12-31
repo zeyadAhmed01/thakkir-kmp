@@ -11,6 +11,13 @@ import kotlin.time.Instant
 
 class PlannerReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED -> Unit
+            // Existing immutable alarm PendingIntents have no action.
+            null -> if (!intent.hasExtra("kind") || !intent.hasExtra("due")) return
+            else -> return
+        }
         val result = goAsync()
         val app = context.applicationContext as ThakkirApplication
         CoroutineScope(Dispatchers.IO).launch {

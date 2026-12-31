@@ -12,7 +12,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -30,8 +32,17 @@ internal fun String.digits(ar: Boolean) = if (!ar) this else buildString {
 
 @Composable
 internal fun Pill(label: String, tag: String, filled: Boolean, click: () -> Unit) {
+    val ar = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val spoken = when (label) {
+        "+" -> ar.tr("Increase text size", "تكبير الخط")
+        "−" -> ar.tr("Decrease text size", "تصغير الخط")
+        "+ 1" -> ar.tr("Add one", "أضف واحدًا")
+        "− 1" -> ar.tr("Subtract one", "اطرح واحدًا")
+        else -> null
+    }
     Box(
-        Modifier.testTag(tag).heightIn(min = 50.dp).clip(CircleShape)
+        Modifier.testTag(tag).semantics { if (spoken != null) contentDescription = spoken }
+            .sizeIn(minWidth = 48.dp, minHeight = 50.dp).clip(CircleShape)
             .background(if (filled) Teal else Color.Transparent)
             .border(1.dp, Teal, CircleShape)
             .clickable(role = Role.Button, onClick = click)

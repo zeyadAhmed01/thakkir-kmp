@@ -196,6 +196,8 @@ class PlannerDeviceTest {
         input("dateJump", "2025-03-01")
         tap("goDate")
         present("date2025-03-01")
+        // Date jumps clear keyboard focus and scroll back to the month header asynchronously.
+        compose.waitUntil(10000) { compose.onNodeWithTag("prevMonth").isDisplayed() }
         compose.onNodeWithTag("prevMonth").assertIsDisplayed()
         picture("calendar", true)
         tap("adjust1")

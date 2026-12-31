@@ -36,10 +36,8 @@ The [Android guide](docs/PHASE-3.md) covers manual location and offline calculat
 
 The Android development build adds calendar events and reminders, offline Hadith and supplications, a Khatmah plan, Prayer Journey, tasks, statistics, levels and eight achievements. Scoring is reversible. There are no estimated missed prayers or automatic point deductions for unrecorded days.
 
-## Later milestones
+## Phase 5 • Android release preparation
 
-| Milestone | Deliverables and checks |
-| --- | --- |
-| 5 · Release readiness | Verify software and content licensing, fonts, recordings and attributions. Test accessibility, offline launch, migration, performance and real-device behavior on Android. Verify ownership of the production identifier and signing keys before any release. |
+[Local candidate, signing, verification and remaining release checks](docs/PHASE-5.md) · [Privacy](PRIVACY.md) · [MIT license](LICENSE)
 
-The development app includes a CC0 recording and a verified Quran snapshot. Long-running background delivery, production playback and religious content review remain release checks.
+Thakkir RC is a separately signed, optimized local test build. This milestone covers dependency and content checks, offline notices, accessibility, migration, package verification and measurements on Android. The production identifier remains reserved. Do not distribute a production update until signing continuity, content review and the device checks in the release guide are complete.

@@ -18,9 +18,7 @@ import kotlinx.datetime.*
 import kotlin.time.Clock
 
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 
 internal fun Boolean.tr(en: String, ar: String) = if (this) ar else en
 
@@ -72,7 +70,7 @@ internal fun Field(ar: Boolean, label: String, tag: String, value: String, limit
     Column(Modifier.fillMaxWidth()) {
         BasicText(label, style = typeStyle(ar, 14, Muted))
         BasicTextField(value, { if (it.length <= limit) change(it) },
-            Modifier.fillMaxWidth().testTag(tag).heightIn(min = 48.dp)
+            Modifier.fillMaxWidth().testTag(tag).semantics { contentDescription = label }.heightIn(min = 48.dp)
                 .background(LocalPalette.current.card, RoundedCornerShape(13.dp))
                 .border(1.dp, LocalPalette.current.line, RoundedCornerShape(13.dp)).padding(12.dp),
             textStyle = typeStyle(ar, 17), cursorBrush = SolidColor(Teal), singleLine = true)
@@ -83,13 +81,14 @@ internal fun Field(ar: Boolean, label: String, tag: String, value: String, limit
 internal fun Choice(ar: Boolean, title: String, tag: String, note: String = "", selected: Boolean = false, click: () -> Unit) {
     Row(Modifier.fillMaxWidth().testTag(tag).clip(RoundedCornerShape(16.dp))
         .background(if (selected) LocalPalette.current.wash else LocalPalette.current.card)
+        .semantics { if (selected) this.selected = true }
         .clickable(role = Role.Button, onClick = click).padding(horizontal = 15.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             BasicText(title, style = typeStyle(ar, 18, if (selected) Teal else Ink, true))
             if (note.isNotEmpty()) BasicText(note, style = typeStyle(ar, 14, Muted))
         }
-        BasicText(if (selected) "✓" else ar.tr("›", "‹"), style = typeStyle(ar, 21, Teal, true))
+        BasicText(if (selected) "✓" else ar.tr("›", "‹"), Modifier.clearAndSetSemantics {}, style = typeStyle(ar, 21, Teal, true))
     }
 }
 

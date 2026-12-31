@@ -46,13 +46,27 @@ class ReminderTest {
         assertTrue(prefs.getBoolean("muted", false))
         tap("unmute")
         assertEquals(0L, due())
+        val requested = System.currentTimeMillis()
         tap("send")
         val scheduled = due()
-        assertTrue(scheduled > System.currentTimeMillis())
-        compose.waitUntil(30000) { active().size == 1 }
+        assertTrue(scheduled >= requested + 10000)
+        // Stop the activity while keeping the process alive. This is not a forced Doze test.
+        val scenario = compose.activityRule.scenario
+        try {
+            scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+            val deadline = android.os.SystemClock.elapsedRealtime() + 30000
+            while (active().isEmpty() && android.os.SystemClock.elapsedRealtime() < deadline) {
+                Thread.sleep(200)
+            }
+            assertEquals(androidx.lifecycle.Lifecycle.State.CREATED, scenario.state)
+            assertEquals(1, active().size)
+            assertEquals("thakkir_local_test", active().single().notification.channelId)
+        } finally {
+            scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+            manager.cancel(101)
+        }
         assertTrue(System.currentTimeMillis() >= scheduled)
         assertEquals(0L, due())
-        assertEquals("thakkir_local_test", active().single().notification.channelId)
         println("One test notification posted on thakkir_local_test")
         tap("delay$initialDelay")
     }

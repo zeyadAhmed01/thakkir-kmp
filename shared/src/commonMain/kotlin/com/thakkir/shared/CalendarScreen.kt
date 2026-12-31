@@ -18,6 +18,7 @@ import kotlinx.datetime.*
 import kotlin.time.Clock
 
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.*
 
 internal fun Lunar.label(ar: Boolean): String {
     val names = if (ar) listOf("محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة",
@@ -94,7 +95,12 @@ internal fun CalendarScreen(ar: Boolean, p: Practice, counter: SebhaCounter, tod
                     if (d.month != day.month) Spacer(Modifier.weight(1f))
                     else Column(Modifier.weight(1f).testTag("date$d").clip(RoundedCornerShape(12.dp))
                         .background(if (picked) Teal else if (d == today) LocalPalette.current.wash else LocalPalette.current.card)
-                        .clickable { day = d; deleting = "" }.heightIn(min = 52.dp).padding(vertical = 3.dp),
+                        .semantics {
+                            this.selected = picked
+                            contentDescription = listOfNotNull(d.toString().digits(ar), lunar?.label(ar),
+                                if (marked) ar.tr("Event", "مناسبة") else null).joinToString(", ")
+                        }
+                        .clickable(role = Role.Button) { day = d; deleting = "" }.heightIn(min = 52.dp).padding(vertical = 3.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         BasicText(d.day.toString().digits(ar), style = typeStyle(ar, 15, if (picked) Surface else Ink, true))
                         BasicText(((lunar?.day?.toString() ?: "–") + if (marked) " •" else "").digits(ar),

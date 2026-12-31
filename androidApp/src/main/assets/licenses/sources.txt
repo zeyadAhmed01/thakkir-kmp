@@ -1,0 +1,27 @@
+Thakkir • ذَكِّرْ
+
+The MIT license covers the original Thakkir application code. Separate terms apply to the following works.
+
+Tanzil Project · https://tanzil.net/
+Uthmani Quran text 1.1 and page and chapter metadata
+Copyright © 2007–2026 Tanzil Project. CC BY 3.0. The verbatim distribution terms and original notice are included with the Quran.
+https://tanzil.net/docs/Text_License
+https://tanzil.net/docs/Quran_Metadata
+
+Sahih al-Bukhari and Sahih Muslim · Arabic records
+Hadith API · fawazahmed0 · Unlicense
+https://github.com/fawazahmed0/hadith-api
+The app extracts Arabic records with their numeric and section references. Search normalization affects matching only.
+
+Adhan · Muslim calling to prayer, by Aishatu98
+Unmodified field recording · CC0 1.0
+https://commons.wikimedia.org/wiki/File:Muslim_calling_to_prayer.ogg
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Adhan Kotlin · Batoul Apps · MIT
+https://github.com/batoulapps/adhan-kotlin
+
+AndroidX, Kotlin, Compose, Guava ListenableFuture and JSpecify components · Apache License 2.0. See the module inventory and full license.
+SQLite core · Public domain · https://www.sqlite.org/copyright.html
+
+Artwork uses Android vector drawables and Compose drawing commands. Text uses Android system fonts.

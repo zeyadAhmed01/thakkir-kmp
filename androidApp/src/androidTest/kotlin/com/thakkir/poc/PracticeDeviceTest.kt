@@ -2,6 +2,7 @@ package com.thakkir.poc
 
 import android.app.NotificationManager
 import android.graphics.Bitmap
+import androidx.compose.ui.unit.dp
 import android.media.MediaPlayer
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.*
@@ -121,6 +122,7 @@ class PracticeDeviceTest {
                         onLanguageChange = store::language)
                 }
             }
+            compose.waitForIdle()
             tap("place")
             tap("city1")
             expect { it.place == cities[1] }
@@ -198,6 +200,12 @@ class PracticeDeviceTest {
             present("verse2:255")
             compose.onNodeWithTag("verse2:255").assertTextEquals(library.chapters[1].verses[254].text)
             picture("reader", true)
+            val labeled = SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)
+            for (id in listOf("larger", "smaller")) {
+                compose.onNodeWithTag(id).assert(labeled).assertHasClickAction()
+                    .assertWidthIsAtLeast(48.dp)
+                    .assertHeightIsAtLeast(48.dp)
+            }
             tap("larger")
             tap("smaller")
             compose.onNodeWithTag("bookmark2:255").performScrollTo().performClick()
