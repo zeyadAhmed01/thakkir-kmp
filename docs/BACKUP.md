@@ -5,7 +5,7 @@ Backups are **unencrypted**. They may include prayer records, tasks, bookmarks o
 ## Use the Android app
 
 1. In Settings, export the current backup before importing anything. Select a new local JSON file. The app asks the system document picker for local providers only. No broad storage access is requested.
-2. Choose **Preview & import**. Select a separate input file. The app reads at most 2 MiB with strict UTF-8 decoding, checks the envelope and fields, and shows the current and proposed total, language, theme and text size. A preview has no database side effects. Cancel or Back discards it.
+2. Choose **Preview & import**. Select a separate input file. The app reads at most 2 MiB with strict UTF-8 decoding, checks the envelope and fields, and shows the current and proposed total, language, theme, text size, city, number of bookmarks and number of recorded prayers. A preview has no database side effects. Cancel or Back discards it.
 3. Review the result. Only **Import** applies it. A conflicting state change invalidates the preview. The original file is never modified by import. Keep the web app and its storage until you have verified the result.
 4. Reopen the app. Verify count, settings and the retained web payload by exporting to another file. **Undo import** previews the previous state. Confirming it also discards subsequent changes. There is one persistent undo slot. Another import replaces it.
 
@@ -21,10 +21,13 @@ The Android importer accepts the following formats.
 | [Version 2 data envelope](../examples/web-v2.json) | Reads the `data` object. |
 | [Version 2 Zustand store](../examples/web-zustand.json) | Reads the `state` object. |
 | [Android version 1](../examples/android.json) | Restores count, language, theme, larger text and an optional retained web payload. |
+| Android version 2 | Includes the above plus manual location, calculation method, worship log, goals, counters, daily Adhkar, custom items, reader progress and bookmarks. |
 
-For web imports, item `sebhaProgress["3"]` is the legacy default SubhanAllah counter. No counters are added together. If this item is missing, the current total stays. Only a valid light or dark theme overrides the current theme. Language and text scaling remain unchanged. All web fields, including separately exported extras, are preserved as structured JSON in the local archive. Re-export retains this archive. Archive-only fields are not activated, scheduled, rendered as markup or evaluated. They require feature-specific validation before later use. Each import replaces the active archive. A native backup with `legacy: null` has no web archive.
+New exports use version 2. A version 1 restore replaces the state with its original settings and default worship data. The existing one-step rollback works across this upgrade. Alerts are local device preferences. If already enabled, future times follow the restored city.
 
-Android notification permission, pending test notifications, device test delay and test mute are device-specific and are never granted or scheduled by importing a file. The rollback slot itself is excluded from exports.
+For web imports, item `sebhaProgress["3"]` is the legacy default SubhanAllah counter. Other matching built-in IDs 1–18 also map independently. No counters are added together. A valid Quran bookmark is added and becomes the resume point. If this item is missing, the current total stays. Only a valid light or dark theme overrides the current theme. Language and text scaling remain unchanged. All web fields, including separately exported extras, are preserved as structured JSON in the local archive. Re-export retains this archive. Archive-only fields are not activated, scheduled, rendered as markup or evaluated. They require feature-specific validation before later use. Each import replaces the active archive. A native backup with `legacy: null` has no web archive.
+
+Android notification and alarm permissions, recurring alerts, pending test notifications, device test delay and test mute are device-specific and are never granted or scheduled by importing a file. The rollback slot itself is excluded from exports.
 
 ## Integrity checks
 

@@ -70,6 +70,7 @@ class SebhaCounter internal constructor(
                         }
                         is Action.Edit -> {
                             val next = old.copy(preferences = action.change(old.preferences))
+                            if (next == old) continue
                             dao.save(next.toRow(undo))
                             publish(next, undo)
                         }
@@ -77,7 +78,9 @@ class SebhaCounter internal constructor(
                             if (old != action.review.before) continue
                             val next = action.review.after
                             val previous = if (action.review.source == Source.Undo) {
-                                if (undo != next.exportJson()) continue
+                                // A saved rollback may still have a version 1 envelope.
+                                val prior = undo ?: continue
+                                if (decodeNative(Json.parseToJsonElement(prior).jsonObject) != next) continue
                                 null
                             } else old.exportJson()
                             val row = next.toRow(previous)
@@ -107,6 +110,10 @@ class SebhaCounter internal constructor(
     private fun Snapshot.toRow(previous: String?) = SebhaRow(
         count = count, preferences = preferences.json().toString(), legacy = legacy, rollback = previous,
     )
+
+    fun practice(edit: (com.thakkir.shared.Practice) -> com.thakkir.shared.Practice) {
+        actions.trySend(Action.Edit { it.copy(practice = edit(it.practice)) })
+    }
 
     fun increment() { actions.trySend(Action.Increment) }
     fun reset() { actions.trySend(Action.Reset) }

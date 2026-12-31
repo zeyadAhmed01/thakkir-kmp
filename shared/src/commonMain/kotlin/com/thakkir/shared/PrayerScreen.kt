@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlin.time.Clock
 
-private fun String.digits(ar: Boolean) = if (!ar) this else buildString {
+internal fun String.digits(ar: Boolean) = if (!ar) this else buildString {
     for (c in this@digits) append(if (c in '0'..'9') '٠' + (c - '0') else c)
 }
 
@@ -45,11 +45,14 @@ internal fun Pill(label: String, tag: String, filled: Boolean, click: () -> Unit
     }
 }
 
+private enum class Section { Location, History, Compass, Reminders }
+
 @Composable
 internal fun PrayerScreen(
     language: AppLanguage,
     reminder: ReminderState,
     action: (ReminderAction) -> Unit,
+    practice: Practice, counter: com.thakkir.shared.data.SebhaCounter, device: Device, allowed: Boolean,
     back: () -> Unit,
     languages: () -> Unit,
 ) {
@@ -60,7 +63,23 @@ internal fun PrayerScreen(
             delay(60000L - value.toEpochMilliseconds() % 60000L)
         }
     }
-    val day = remember(now) { prayerDay(now) }
+    var panel by remember { mutableStateOf<Section?>(null) }
+    val place = practice.place
+    val day = remember(now, place) { runCatching { prayerDay(now, place) }.getOrNull() }
+    val close = { panel = null }
+    when (panel) {
+        Section.Location -> LocationPanel(ar, place, counter, close)
+        Section.History -> Journal(ar, practice, counter, close)
+        Section.Compass -> QiblaPanel(ar, place, device, close)
+        Section.Reminders -> AlertPanel(ar, device, allowed, { action(ReminderAction.Settings) }, place, now, close)
+        null -> Unit
+    }
+    if (day == null) {
+        Page(ar.tr("Prayer times unavailable", "تعذّر حساب المواقيت"), ar) {
+            Choice(ar, ar.tr("Check location and time zone", "تحقق من الموقع والتوقيت"), "place") { panel = Section.Location }
+        }
+        return
+    }
     val upcoming = day.upcoming(now).first()
     val tomorrow = upcoming.local.date != day.today
     val banner = 215.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -80,7 +99,7 @@ internal fun PrayerScreen(
             }
             Column(Modifier.align(Alignment.Center).offset(y = -12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                BasicText(if (ar) "القاهرة" else "Cairo", Modifier.testTag("city"), style = TextStyle(
+                BasicText(ar.tr(place.name, place.arabic), Modifier.testTag("city").clickable { panel = Section.Location }, style = TextStyle(
                     fontFamily = FontFamily.Serif, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Paper,
                 ))
                 BasicText(date, style = TextStyle(
@@ -98,7 +117,13 @@ internal fun PrayerScreen(
                 BasicText(if (ar) "مواقيت الصلاة" else "Prayer times", style = TextStyle(
                     color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold,
                 ))
-                BasicText(if (ar) "توقيت القاهرة" else "Cairo time", style = TextStyle(color = Muted, fontSize = 14.sp))
+                BasicText(place.zoneId, style = TextStyle(color = Muted, fontSize = 14.sp))
+            }
+            Spacer(Modifier.height(10.dp))
+            Options {
+                Pill(ar.tr("Location", "الموقع"), "place", false) { panel = Section.Location }
+                Pill(ar.tr("Qibla", "القبلة"), "qibla", false) { panel = Section.Compass }
+                Pill(ar.tr("Alerts", "التنبيهات"), "alerts", false) { panel = Section.Reminders }
             }
             Spacer(Modifier.height(10.dp))
             val rows = if (tomorrow) day.times + upcoming else day.times
@@ -133,8 +158,13 @@ internal fun PrayerScreen(
                     ))
                 }
             }
+            val completed = Prayer.entries.count { practice["${day.operationalDate}/$it/done"] != null }
+            Choice(ar, ar.tr("Prayer log", "سجل الصلاة") + "   " + "$completed / 5".digits(ar), "log",
+                ar.tr("History and daily worship", "التاريخ والعبادات اليومية") + " · " + day.operationalDate.toString().digits(ar)) {
+                panel = Section.History
+            }
             BasicText(
-                if (ar) "تجربة حسابية • الطريقة المصرية ٥" else "Preview • Egyptian method 5",
+                methodName(ar, place.method) + " · " + ar.tr("Check against your local mosque", "راجع مواقيت مسجدك المحلي"),
                 Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
                 style = TextStyle(color = Muted, fontSize = 14.sp),
             )
@@ -152,7 +182,7 @@ private fun TestPanel(ar: Boolean, reminder: ReminderState, action: (ReminderAct
     val detail = when (reminder.status) {
         ReminderStatus.Idle -> if (ar) "إشعار صامت لمرة واحدة بعد إذنك." else "One silent notification with your permission."
         ReminderStatus.Pending -> if (ar) "تمت الجدولة. الكتم يلغي الإشعار." else "Scheduled. Mute to cancel."
-        ReminderStatus.Muted -> if (ar) "تم الكتم. لا توجد إشعارات مجدولة." else "Muted. Nothing scheduled."
+        ReminderStatus.Muted -> if (ar) "تم كتم الاختبار." else "Test muted."
         ReminderStatus.Blocked -> if (ar) "الإشعارات غير مفعّلة. لم تتم الجدولة." else "Notifications are off. Nothing scheduled."
         ReminderStatus.Sent -> if (ar) "تم إرسال الإشعار التجريبي." else "Test notification sent."
         ReminderStatus.Failed -> if (ar) "تعذّر إرسال الإشعار. حاول مجددًا." else "Test unavailable. Please try again."

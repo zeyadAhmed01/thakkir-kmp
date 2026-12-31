@@ -161,7 +161,13 @@ internal fun ReviewDialog(ar: Boolean, review: Review, action: (BackupAction) ->
                 val settings = snapshot.preferences
                 val count = (if (ar) AppLanguage.Arabic else AppLanguage.English).formatCount(snapshot.count)
                 val text = if (settings.largeText) (if (ar) "نص كبير" else "Larger") else (if (ar) "عادي" else "Standard")
-                return "$count • ${settings.language.nativeName} • ${settings.theme.label(ar)} • $text"
+                val practice = settings.practice
+                val city = if (ar) practice.place.arabic else practice.place.name
+                val bookmarks = practice.entries.keys.count { it.startsWith("bookmark/") }
+                val log = practice.entries.keys.count { it.endsWith("/done") }
+                val summary = if (ar) "$city • علامات $bookmarks • صلوات $log" else
+                    "$city • $bookmarks bookmarks • $log prayers"
+                return "$count • ${settings.language.nativeName} • ${settings.theme.label(ar)} • $text\n$summary"
             }
             listOf((if (ar) "الحالي" else "Current") to review.before,
                 (if (ar) "بعد الاستعادة" else "After restore") to review.after).forEach { (name, item) ->
@@ -171,8 +177,8 @@ internal fun ReviewDialog(ar: Boolean, review: Review, action: (BackupAction) ->
                 }
             }
             if (review.after.legacy != null) BasicText(
-                if (ar) "ستُحفظ بيانات الويب كاملة. سيُطبّق فقط عدّاد سبحان الله والمظهر من بيانات الويب."
-                else "Web data is retained. Only the SubhanAllah count and theme are mapped from web data.",
+                if (ar) "ستُحفظ بيانات الويب كاملة. سيُطبّق المظهر والعدّادات المتوافقة وعلامة القراءة."
+                else "Web data is retained. Matching counters, theme and Quran bookmark are imported.",
                 style = typeStyle(ar, 14, Muted))
             BasicText(if (undo) {
                 if (ar) "سيُستبدل كل ما تغيّر منذ الاستيراد." else "Changes since the import will be replaced."

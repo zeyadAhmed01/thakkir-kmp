@@ -67,6 +67,8 @@ internal fun typeStyle(ar: Boolean, size: Int, color: Color = Ink, bold: Boolean
 enum class Destination(val tag: String, val en: String, val ar: String) {
     Sebha("navSebha", "Sebha", "المسبحة"),
     Prayers("prayers", "Prayers", "الصلاة"),
+    Quran("quran", "Quran", "القرآن"),
+    Adhkar("adhkar", "Adhkar", "الأذكار"),
     Settings("settingsTab", "Settings", "الإعدادات"),
 }
 
@@ -110,6 +112,19 @@ internal fun Navigation(ar: Boolean, current: Destination, go: (Destination) -> 
                                     drawLine(color, center, radial(0, 12, 5.7f), stroke.width, StrokeCap.Round)
                                     drawLine(color, center, radial(4, 12, 4.5f), stroke.width, StrokeCap.Round)
                                 }
+                                Destination.Quran -> {
+                                    for (side in listOf(-1, 1)) {
+                                        val edge = center.x + side * 9*r
+                                        drawLine(color, Offset(edge, 4*r), Offset(edge, 18*r), stroke.width)
+                                        for (y in listOf(4, 18)) drawLine(color, Offset(edge, y*r),
+                                            Offset(center.x, (y+3)*r), stroke.width)
+                                    }
+                                    drawLine(color, Offset(12*r, 7*r), Offset(12*r, 21*r), stroke.width)
+                                }
+                                Destination.Adhkar -> {
+                                    repeat(8) { drawCircle(color, 3.5f*r, radial(it, 8, 6f), style = Stroke(1.3f*r)) }
+                                    drawCircle(color, 2*r)
+                                }
                                 Destination.Settings -> {
                                     drawCircle(color, 7.7f*r, style = stroke)
                                     drawCircle(color, 3f*r, style = stroke)
@@ -119,7 +134,7 @@ internal fun Navigation(ar: Boolean, current: Destination, go: (Destination) -> 
                         }
                     }
                     BasicText(if (ar) screen.ar else screen.en,
-                        style = typeStyle(ar, 14, color, selected).copy(textAlign = TextAlign.Center))
+                        style = typeStyle(ar, 13, color, selected).copy(textAlign = TextAlign.Center))
                 }
             }
         }

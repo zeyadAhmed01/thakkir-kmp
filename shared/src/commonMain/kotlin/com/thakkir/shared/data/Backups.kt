@@ -1,6 +1,6 @@
 package com.thakkir.shared.data
 
-import com.thakkir.shared.AppLanguage
+import com.thakkir.shared.*
 import kotlinx.serialization.json.*
 
 enum class Theme { System, Light, Dark }
@@ -9,6 +9,7 @@ data class Preferences(
     val language: AppLanguage = AppLanguage.English,
     val theme: Theme = Theme.System,
     val largeText: Boolean = false,
+    val practice: Practice = Practice(),
 )
 
 data class Snapshot(
@@ -28,6 +29,7 @@ internal fun Preferences.json() = buildJsonObject {
     put("language", language.tag)
     put("theme", theme.name.lowercase())
     put("largeText", largeText)
+    if (practice != Practice()) put("practice", practice.json())
 }
 
 private fun JsonElement.text() = jsonPrimitive.also { require(it.isString) }.content
@@ -39,11 +41,12 @@ private fun JsonElement.countValue(): Long {
 }
 
 internal fun parsePreferences(obj: JsonObject): Preferences {
-    require(obj.keys == preferenceKeys)
+    require(obj.keys - "practice" == preferenceKeys)
     return Preferences(
         AppLanguage.entries.single { it.tag == obj.getValue("language").text() },
         Theme.entries.single { it.name.lowercase() == obj.getValue("theme").text() },
         obj.getValue("largeText").flag(),
+        obj["practice"]?.let { readPractice(it.jsonObject) } ?: Practice(),
     )
 }
 
@@ -90,7 +93,7 @@ fun Snapshot.exportJson(): String {
     require(count >= 0)
     return buildJsonObject {
         put("format", FORMAT)
-        put("version", 1)
+        put("version", 2)
         putJsonObject("data") {
             put("count", count)
             put("settings", preferences.json())
@@ -130,7 +133,7 @@ private fun webData(root: JsonObject): JsonObject {
 
 internal fun decodeNative(root: JsonObject): Snapshot {
     require(root.keys == setOf("version", "format", "data"))
-    require(root.getValue("format").text() == FORMAT && root.getValue("version").countValue() == 1L)
+    require(root.getValue("format").text() == FORMAT && root.getValue("version").countValue() in 1L..2L)
     val obj = root.getValue("data").jsonObject
     require(obj.keys == setOf("count", "settings", "legacy"))
     val legacy = obj.getValue("legacy").takeUnless { it is JsonNull }?.jsonObject
@@ -142,10 +145,18 @@ fun reviewBackup(raw: String, current: Snapshot): Review {
     val root = parse(raw.removePrefix("\uFEFF"))
     if ("format" in root) return Review(current, decodeNative(root), Source.Native)
     val data = webData(root)
-    // Both web versions use item 3 for SubhanAllah. Other counters are independent.
+    var practice = current.preferences.practice
+    data["sebhaProgress"]?.jsonObject?.forEach { (id, value) ->
+        if (id != "3" && id in (1..18).map { it.toString() }) practice = practice.put("counter/$id", value.countValue().toString())
+    }
+    data["quranBookmark"]?.takeUnless { it is JsonNull }?.jsonObject?.let {
+        val ref = it.getValue("surah").countValue().toString() + ":" + it.getValue("ayah").countValue()
+        require(validRef(ref))
+        practice = practice.put("last", ref).put("bookmark/$ref", "1")
+    }
     val next = current.copy(
         count = data["sebhaProgress"]?.jsonObject?.get("3")?.countValue() ?: current.count,
-        preferences = current.preferences.copy(theme = when (data["theme"]?.text()) {
+        preferences = current.preferences.copy(practice = practice, theme = when (data["theme"]?.text()) {
             "light" -> Theme.Light
             "dark" -> Theme.Dark
             else -> current.preferences.theme

@@ -48,12 +48,22 @@ private val Sand = Color(0xFFFFDB99)
 internal fun SebhaScreen(
     language: AppLanguage,
     state: CounterState,
+    counter: com.thakkir.shared.data.SebhaCounter,
     increment: () -> Unit,
     reset: () -> Unit,
     retry: () -> Unit,
     languages: () -> Unit,
 ) {
     val words = language.sebha
+    val saved = state as? CounterState.Ready
+    val p = saved?.preferences?.practice ?: Practice()
+    val id = p.selected
+    val base = id == "3"
+    val count = if (base) saved?.count ?: 0L else p.count("counter/$id")
+    val title = if (base) "سُبْحَانَ اللَّهِ" else p["name/$id"] ?: beads[id.toInt() - 1].text
+    val goal = p["goal/$id"]?.toInt() ?: if (id == "13") 1 else 100
+    var choosing by remember { mutableStateOf(false) }
+    if (choosing) ChooseBeads(language.rtl, p, counter, saved?.count ?: 0) { choosing = false }
     var confirming by remember { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize().background(Surface)) {
         val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -80,11 +90,13 @@ internal fun SebhaScreen(
                     Modifier.align(Alignment.Center).offset(y = -banner * .079f),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    BasicText("سُبْحَانَ اللَّهِ", style = TextStyle(
-                        fontFamily = FontFamily.Serif, color = Paper, fontSize = 36.sp,
+                    BasicText(title, Modifier.padding(horizontal = 22.dp).clickable { choosing = true }, maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = TextStyle(
+                        textAlign = TextAlign.Center,
+                        fontFamily = FontFamily.Serif, color = Paper, fontSize = if (title.length > 20) 22.sp else 36.sp,
                         fontWeight = FontWeight.Bold,
                     ))
-                    if (!language.rtl) {
+                    if (base && !language.rtl) {
                         BasicText("SubhanAllah", style = TextStyle(
                             color = Sand, fontSize = 15.sp, letterSpacing = 1.sp,
                         ))
@@ -105,7 +117,10 @@ internal fun SebhaScreen(
                         style = TextStyle(fontWeight = FontWeight.SemiBold, color = Ink, fontSize = 23.sp))
                     Flourish()
                 }
-                Spacer(Modifier.height(14.dp))
+                if (saved != null) BasicText(language.rtl.tr("Choose dhikr", "اختر ذكرك") + "  ·  " +
+                    language.formatCount(goal.toLong()) + (if (count >= goal) "  ✓" else "  ›"),
+                    Modifier.testTag("chooseBeads").clickable { choosing = true }.padding(10.dp),
+                    style = typeStyle(language.rtl, 16, Teal, true))
                 when (state) {
                     CounterState.Loading -> Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
                         BasicText("…", style = TextStyle(color = Teal, fontSize = 36.sp))
@@ -117,9 +132,11 @@ internal fun SebhaScreen(
                         ActionButton(words.retry, "retry", onClick = retry)
                     }
                     is CounterState.Ready -> {
-                        CounterDial(language, state.count, Modifier.size(diameter), increment)
+                        CounterDial(language, count, Modifier.size(diameter)) {
+                            if (base) increment() else counter.practice { it.step("counter/$id") }
+                        }
                         Spacer(Modifier.height(18.dp))
-                        ActionButton(words.reset, "reset", enabled = state.count > 0) { confirming = true }
+                        ActionButton(words.reset, "reset", enabled = count > 0) { confirming = true }
                         if (confirming) {
                             Dialog(onDismissRequest = { confirming = false }) {
                                 Column(
@@ -136,7 +153,7 @@ internal fun SebhaScreen(
                                         ActionButton(words.cancel, "cancel", Modifier.weight(1f)) { confirming = false }
                                         ActionButton(words.reset, "confirm", Modifier.weight(1f)) {
                                             confirming = false
-                                            reset()
+                                            if (base) reset() else counter.practice { it.put("counter/$id", null) }
                                         }
                                     }
                                 }

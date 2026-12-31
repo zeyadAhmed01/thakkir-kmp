@@ -26,12 +26,15 @@ The light and dark layouts, large text and Arabic and English screens were inspe
 
 Apple work is excluded by request. No cloud build environment is configured.
 
+## Phase 3 • Android worship features
+
+The [Android guide](docs/PHASE-3.md) covers manual location and offline calculations, prayer history, recurring alerts and Adhan, Qibla, Adhkar, independent Sebha counters, and Quran reading, bookmarks and progress. See [offline content sources](docs/CONTENT.md) and [version 2 backups](docs/BACKUP.md).
+
 ## Later milestones
 
 | Milestone | Deliverables and checks |
 | --- | --- |
-| 3 · Core features | Prayer tracking, manual location, offline prayer calculations, reminders and Adhan, Qibla, Adhkar, Sebha and Quran reading, bookmarks and progress. Verify calculations and offline content integrity before users rely on them. |
 | 4 · Remaining features | Hijri calendar, Hadith, supplications, Khatmah, Prayer Journey, tasks, statistics and achievements. Review scoring, exemptions, missed-prayer estimates and voluntary targets before copying legacy rules. |
 | 5 · Release readiness | Verify software and content licensing, fonts, recordings and attributions. Test accessibility, offline launch, migration, performance and real-device behavior on Android. Verify ownership of the production identifier and signing keys before any release. |
 
-The original app contains two short placeholder audio files. Production Adhan playback and background delivery need separate device tests. No live user history, religious corpus or signing credentials are required for this prototype.
+The development app includes a CC0 recording and a verified Quran snapshot. Long-running background delivery, production playback and religious content review remain release checks.

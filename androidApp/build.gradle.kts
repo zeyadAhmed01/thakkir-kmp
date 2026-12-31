@@ -12,8 +12,8 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 5
-        versionName = "0.2.0-dev"
+        versionCode = 6
+        versionName = "0.3.0-dev"
     }
 
     sourceSets.getByName("androidTest").assets.directories.add("../shared/schemas")

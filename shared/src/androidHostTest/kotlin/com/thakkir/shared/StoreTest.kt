@@ -25,6 +25,37 @@ class StoreTest {
         state.first { it is CounterState.Ready } as CounterState.Ready
     }
 
+    @Test fun rollbackSurvivesFormatUpgrade() = runBlocking {
+        val original = Snapshot(13, Preferences(AppLanguage.Arabic))
+        val rollback = original.exportJson().replace("\"version\":2", "\"version\":1")
+        val dao = MemoryDao(SebhaRow(count = 40, rollback = rollback))
+        val store = SebhaCounter(dao)
+        assertTrue(store.ready().canUndo)
+        assertTrue(store.applyReview(store.reviewUndo()))
+        assertEquals(original, store.snapshot())
+        assertNull(dao.row?.rollback)
+        store.close()
+    }
+
+    @Test fun independentProgressSurvivesBurstAndReopen() = runBlocking {
+        val dao = MemoryDao(SebhaRow(count = 12))
+        val store = SebhaCounter(dao)
+        store.ready()
+        repeat(80) { store.practice { it.step("counter/7").step("2026-01-01/am/d3", 3) } }
+        store.practice { it.toggle("2026-01-01/Fajr/done").toggle("2026-01-01/Fajr/done")
+            .put("last", "114:5").toggle("bookmark/114:5").toggle("read/114:5") }
+        store.close()
+        val opened = SebhaCounter(dao)
+        assertEquals(12L, opened.ready().count)
+        val saved = opened.snapshot().preferences.practice
+        assertEquals(80L, saved.count("counter/7"))
+        assertEquals(3L, saved.count("2026-01-01/am/d3"))
+        assertNull(saved["2026-01-01/Fajr/done"])
+        assertEquals("1", saved["bookmark/114:5"])
+        assertEquals("114:5", saved["last"])
+        opened.close()
+    }
+
     @Test fun preExistingCounterKeepsItsLanguageAndSettings() = runBlocking {
         val dao = MemoryDao(SebhaRow(count = 41))
         val first = SebhaCounter(dao, Preferences(AppLanguage.Arabic))

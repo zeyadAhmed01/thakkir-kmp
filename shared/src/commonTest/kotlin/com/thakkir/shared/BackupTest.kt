@@ -7,13 +7,14 @@ class BackupTest {
     private val original = Snapshot(27, Preferences(AppLanguage.Arabic, Theme.System, true))
     private val legacy = """{"theme":"dark","sebhaProgress":{"3":14,"7":98},"tasks":[],"points":18}"""
 
-    @Test fun mapsOnlyMatchingDhikrAndRetainsHistory() {
+    @Test fun mapsMatchingDhikrAndRetainsHistory() {
         for (json in listOf(legacy, """{"version":2,"data":$legacy}""", """{"state":$legacy,"version":2}""")) {
             val result = reviewBackup(json, original)
             assertEquals(Source.Web, result.source)
             assertEquals(original, result.before)
             assertEquals(14L, result.after.count)
-            assertEquals(Preferences(AppLanguage.Arabic, Theme.Dark, true), result.after.preferences)
+            assertEquals(Preferences(AppLanguage.Arabic, Theme.Dark, true,
+                Practice().put("counter/7", "98")), result.after.preferences)
             assertEquals(json, result.after.legacy)
             assertEquals(result.after, reviewBackup(result.after.exportJson(), original).after)
         }
@@ -22,7 +23,7 @@ class BackupTest {
     @Test fun missingCounterDoesNotClearLiveTotal() {
         val review = reviewBackup("""{"sebhaProgress":{"5":123}}""", original)
         assertEquals(original.count, review.after.count)
-        assertEquals(original.preferences, review.after.preferences)
+        assertEquals(original.preferences.copy(practice = Practice().put("counter/5", "123")), review.after.preferences)
     }
 
     @Test fun preservesFullWidthCounters() {

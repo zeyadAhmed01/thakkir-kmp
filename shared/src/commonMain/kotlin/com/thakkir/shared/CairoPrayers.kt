@@ -9,7 +9,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-internal enum class Prayer(val english: String, val arabic: String) {
+enum class Prayer(val english: String, val arabic: String) {
     Fajr("Fajr", "الفجر"),
     Dhuhr("Dhuhr", "الظهر"),
     Asr("Asr", "العصر"),
@@ -17,27 +17,50 @@ internal enum class Prayer(val english: String, val arabic: String) {
     Isha("Isha", "العشاء"),
 }
 
-internal data class PrayerTime(val prayer: Prayer, val at: Instant) {
-    val local get() = at.toLocalDateTime(cairoZone)
+data class PrayerTime(val prayer: Prayer, val at: Instant, val zone: TimeZone = cairoZone) {
+    val local get() = at.toLocalDateTime(zone)
     val time get() = local.hour.toString().padStart(2, '0') + ":" + local.minute.toString().padStart(2, '0')
 }
 
 internal val cairoZone = TimeZone.of("Africa/Cairo")
-private val cairo = Coordinates(30.0444196, 31.2357116)
+data class Place(
+    val name: String, val arabic: String, val latitude: Double, val longitude: Double,
+    val zoneId: String, val method: String,
+) {
+    val zone get() = TimeZone.of(zoneId)
+    private val coords get() = Coordinates(latitude, longitude)
+    val bearing get() = com.batoulapps.adhan2.Qibla(coords).direction
+    init {
+        require(name.isNotBlank() && arabic.isNotBlank() && name.length <= 40 && arabic.length <= 40)
+        require(latitude in -65.0..65.0 && longitude in -180.0..180.0 && method in methods)
+        require(zoneId in TimeZone.availableZoneIds || zoneId == "UTC")
+    }
 
-internal fun cairoTimes(date: LocalDate): List<PrayerTime> {
-    val times = PrayerTimes(
-        cairo, DateComponents(date.year, date.month.number, date.day),
-        CalculationMethod.EGYPTIAN.parameters,
-    )
-    return listOf(
-        PrayerTime(Prayer.Fajr, times.fajr),
-        PrayerTime(Prayer.Dhuhr, times.dhuhr),
-        PrayerTime(Prayer.Asr, times.asr),
-        PrayerTime(Prayer.Maghrib, times.maghrib),
-        PrayerTime(Prayer.Isha, times.isha),
-    )
+    fun times(date: LocalDate): List<PrayerTime> {
+        val times = PrayerTimes(
+            coords, DateComponents(date.year, date.month.number, date.day),
+            CalculationMethod.valueOf(method).parameters,
+        )
+        return listOf(times.fajr, times.dhuhr, times.asr, times.maghrib, times.isha)
+            .mapIndexed { i, at -> PrayerTime(Prayer.entries[i], at, zone) }
+            .also { list ->
+                require(list.first().local.date == date && list.zipWithNext().all { it.first.at < it.second.at })
+            }
+    }
 }
+
+val methods = listOf("EGYPTIAN", "MUSLIM_WORLD_LEAGUE", "UMM_AL_QURA", "DUBAI", "KARACHI", "NORTH_AMERICA")
+val cities = listOf(
+    Place("Cairo", "القاهرة", 30.0444196, 31.2357116, "Africa/Cairo", "EGYPTIAN"),
+    Place("Alexandria", "الإسكندرية", 31.2001, 29.9187, "Africa/Cairo", "EGYPTIAN"),
+    Place("Makkah", "مكة المكرمة", 21.3891, 39.8579, "Asia/Riyadh", "UMM_AL_QURA"),
+    Place("Madinah", "المدينة المنورة", 24.5247, 39.5692, "Asia/Riyadh", "UMM_AL_QURA"),
+    Place("Dubai", "دبي", 25.2048, 55.2708, "Asia/Dubai", "DUBAI"),
+    Place("London", "لندن", 51.5074, -0.1278, "Europe/London", "MUSLIM_WORLD_LEAGUE"),
+    Place("New York", "نيويورك", 40.7128, -74.006, "America/New_York", "NORTH_AMERICA"),
+)
+
+internal fun cairoTimes(date: LocalDate) = cities.first().times(date)
 
 internal data class PrayerDay(
     val today: LocalDate,
@@ -53,14 +76,14 @@ internal data class PrayerDay(
             .filter { it.at > now }
 }
 
-internal fun prayerDay(now: Instant = Clock.System.now()): PrayerDay {
-    val date = now.toLocalDateTime(cairoZone).date
-    val times = cairoTimes(date)
+internal fun prayerDay(now: Instant = Clock.System.now(), place: Place = cities.first()): PrayerDay {
+    val date = now.toLocalDateTime(place.zone).date
+    val times = place.times(date)
     return PrayerDay(
         today = date,
         operationalDate = if (now < times.first().at) date.minus(1, DateTimeUnit.DAY) else date,
         times = times,
-        tomorrow = cairoTimes(date.plus(1, DateTimeUnit.DAY)),
+        tomorrow = place.times(date.plus(1, DateTimeUnit.DAY)),
     )
 }
 

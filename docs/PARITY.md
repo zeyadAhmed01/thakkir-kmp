@@ -1,6 +1,6 @@
 # Behavior inventory and migration decisions
 
-Phase 2 closes the Android foundation. A planned feature remains open until its acceptance check passes on Android. Web behavior is evidence, not approval of religious or scoring policy.
+Phase 3 builds on the Android foundation. See [verification scope](PHASE-3.md). A planned feature remains open until its acceptance check passes on Android. Web behavior is evidence, not approval of religious or scoring policy.
 
 ## Source comparison
 
@@ -21,12 +21,12 @@ Compared the original root `src` and workspace `apps/web/src` by relative path a
 | --- | --- | --- | --- |
 | Layout, Profile, UI slice | App language, theme and navigation. The Android app adds system theme and larger type. | Foundation | Switch RTL/LTR, light/dark/system, restore selected tab, Back and settings. |
 | App store and migration | Read the old state or v2 data/state envelope without deleting the original. | Foundation | Test preview, malformed input, cancel, import, export, restart, rollback, stale review and database upgrades. |
-| Home, prayer slice | Five fard statuses, sunnah, adhkar, location, makeup, voluntary prayer and fasting. Operational day changes at Fajr. | Boundary implemented, tracking in 3 | Midnight and Fajr tested. Next verify idempotent daily rollover, undo and historical totals. |
-| Prayer schedule, AlAdhan client | Method 5 baseline, manual city, GPS only by consent, local zone, DST and Qibla. | Cairo preview, generalization in 3 | Two Cairo fixtures tested. Compare additional cities and orientations to independent references. |
-| Notification planner and scheduler | Prayer at start, Iqamah +15 min, Ramadan Taraweeh +45 after Isha, previous evening fasting prompt at 20:00, tasks 09:00/21:00 and event-specific times. | Single opt-in preview, full delivery in 3–4 | Denial, time change, mute and a silent notification checked. Test deduplication, reboot, battery restrictions and tomorrow's Fajr before release. |
-| Sebha and tasks | Built-in and custom dhikr, goals and task counters. Web awards one point per tap and completion bonuses of 10 or 50 for tasks. | Single persisted SubhanAllah counter, broader support in 3–4 | Burst, cancel, reset and restart tested. Add independent progress and no duplicate bonuses. |
-| Adhkar and post-prayer Adhkar | Morning, evening, per-prayer counts, custom content and completion. | Archived on import, UI in 3 | Test separation of daily and per-prayer progress, repeated completion, RTL and reset boundaries. |
-| Quran and audio context | Reader, pages and surahs read, bookmarks, preferred reciter, playback position. | Archive only, reader in 3 | Verify content licensing, integrity, resume and offline behavior. |
+| Home, prayer slice | Five fard statuses, sunnah, adhkar, location, makeup, voluntary prayer and fasting. Operational day changes at Fajr. | Per-day log, manual corrections and Fajr boundary | Midnight and Fajr tested. Next verify idempotent daily rollover, undo and historical totals. |
+| Prayer schedule, AlAdhan client | Method 5 baseline, manual city, GPS only by consent, local zone, DST and Qibla. | City presets, manual coordinates and Qibla | Two Cairo fixtures tested. Compare additional cities and orientations to independent references. |
+| Notification planner and scheduler | Prayer at start, Iqamah +15 min, Ramadan Taraweeh +45 after Isha, previous evening fasting prompt at 20:00, tasks 09:00/21:00 and event-specific times. | Prayer, early and Iqamah alerts in 3. Calendar and tasks in 4 | Denial, time change, mute and a silent notification checked. Test deduplication, reboot, battery restrictions and tomorrow's Fajr before release. |
+| Sebha and tasks | Built-in and custom dhikr, goals and task counters. Web awards one point per tap and completion bonuses of 10 or 50 for tasks. | Independent goals and counters. Task association in 4 | Burst, cancel, reset and restart tested. Add independent progress and no duplicate bonuses. |
+| Adhkar and post-prayer Adhkar | Morning, evening, per-prayer counts, custom content and completion. | Daily lists, post-prayer groups and custom counts | Test separation of daily and per-prayer progress, repeated completion, RTL and reset boundaries. |
+| Quran and audio context | Reader, pages and surahs read, bookmarks, preferred reciter, playback position. | Offline reading, resume, marks and progress. Reciter audio deferred | Verify content licensing, integrity, resume and offline behavior. |
 | Khatmah and reading goals | Start date, target days, last page and completion count. | Archive only, 4 | Check final page, restart and day rollover. |
 | Calendar and fasting | Hijri/Gregorian dates, user events, recurring fast reminders including white days, Ashura and Arafah. | Archive only, 4 | Verify local dates and calendar authority before sending reminders. |
 | Hadith and supplications | Browse and read Arabic collections. | 4 | Verify texts, references, redistribution rights, search and offline availability. |
@@ -41,6 +41,6 @@ Compared the original root `src` and workspace `apps/web/src` by relative path a
 - The Ramadan rollover deducts 1,000 points for an unchecked fast. Distinguish unrecorded days, valid exemptions and voluntary tracking before introducing deductions.
 - Clarify whether non-target prayers can reduce points, streaks or plant health in gradual mode. Confirm makeup and grace rules independently.
 - Confirm voluntary targets, bonus amounts and reversal policy. The existing Qiyam and Duha controls change points in steps of ten.
-- Confirm whether a global mute means silent delivery or cancellation for each reminder category. The prototype mute cancels the test only.
+- Confirm whether a global mute means silent delivery or cancellation for each reminder category. Test mute cancels the test. The separate prayer mute cancels recurring prayer alerts.
 
 The original audio placeholders do not establish a right to distribute full Adhan recordings. Production features and the source of each text, font and recording remain separate release gates.

@@ -1,13 +1,16 @@
 # Thakkir • ذَكِّرْ
 
-An Android-first, offline Kotlin Multiplatform app for dhikr. The current development build includes an Arabic and English Sebha, a Cairo prayer-time preview, a one-time notification test and settings. It uses the separate development ID `com.thakkir.poc`.
+Thakkir is an offline Kotlin Multiplatform app for daily worship. The Android development build uses the separate ID `com.thakkir.poc`. Arabic and English interfaces are included.
 
 [Roadmap](ROADMAP.md) · [Feature inventory](docs/PARITY.md) · [Backup format and recovery](docs/BACKUP.md)
 
 ## Using the app
 
-- **Sebha** adds one on each tap. The 33 beads light up in order and the total keeps growing. Reset requires confirmation.
-- **Prayers** shows Cairo time. The test reminder is optional and never enables recurring alerts.
+- **Sebha** offers 18 built-in choices and custom dhikr. Choose a phrase, set its goal, then tap the dial. Each counter is independent. Reset requires confirmation.
+- **Prayers** shows local times, a prayer log, Qibla and opt-in reminders. Select a city or enter coordinates and a time zone manually. The silent test is independent of recurring alerts.
+- **Quran** searches by chapter name or number and supports references such as `2:255`. Bookmark, resume or mark verses read. Completed pages and surahs count only when all their verses have been marked.
+- **Adhkar** tracks morning, evening, post-prayer and custom items. Swipe the category row to find each prayer. Counts restart at local Fajr.
+- See the [Android guide and verification notes](docs/PHASE-3.md) and [content notices](docs/CONTENT.md).
 - **Settings** switches language, follows the system theme or uses a light or dark palette, and offers larger text. The permissions row opens the app’s Android notification settings. Export and import use the local document picker.
 - The app uses Android’s system typefaces for Arabic shaping. The layout mirrors with the selected app language. Theme and text settings persist across launches. Back closes a preview or language picker first, then returns to Sebha from another tab.
 
@@ -29,7 +32,7 @@ The wrapper uses Gradle 9.4.1 with distribution verification. Use JDK 21, Androi
 
 ## Additional PC checks
 
-After the Gradle build, use Node.js 24 or newer to run `node --test tools/check-foundation.mjs`. This runs the generated Room migration SQL on disposable SQLite databases and checks all three web export variants with synthetic browser storage. Node is optional for Android development.
+After the Gradle build, use Node.js 24 or newer to run `node --test tools/check-foundation.mjs tools/check-practice.mjs`. This runs the generated Room migration SQL on disposable SQLite databases and checks all three web export variants with synthetic browser storage. It also validates the offline assets and collection IDs. Node is optional for Android development.
 
 ## Device verification
 
@@ -41,10 +44,10 @@ adb install -r -t androidApp\build\outputs\apk\androidTest\debug\androidApp-debu
 adb shell am instrument -w com.thakkir.poc.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-The notification test skips unless explicitly requested. The settings and backup tests use temporary data. The file round trip requires API 29 or newer. On a development install with [notification permission](https://developer.android.com/develop/ui/compose/notifications/notification-permission) granted and no active test, run the following to verify delay replacement, cancellation and a single post.
+The notification tests skip unless explicitly requested. The settings and backup tests use temporary data. The file round trip requires API 29 or newer. On a development install with [notification permission](https://developer.android.com/develop/ui/compose/notifications/notification-permission) granted and no active test, run the following to verify delay replacement, cancellation and a single post.
 
 ```bat
-adb shell am instrument -w -e class com.thakkir.poc.ReminderTest -e notification true com.thakkir.poc.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w -e class com.thakkir.poc.ReminderTest,com.thakkir.poc.PracticeDeviceTest -e notification true com.thakkir.poc.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 With permission off, separately press **Send test** and deny the request. Verify the app reports that notifications are off and no test is pending. The Cairo screen test covers both languages and returns to the counter.
@@ -61,15 +64,15 @@ adb shell am start -W -n com.thakkir.poc/.MainActivity
 ## Architecture
 
 - `shared/src/commonMain` contains Compose screens, navigation, design tokens, the shared counter, Room persistence, prayer calculations and backup validation. The UI displays counts only after a successful write.
-- `androidApp` owns the counter for the life of the process and hosts Android file selection, notification permission and one-time delivery. It requests no location, broad storage or internet access.
+- `androidApp` owns the counter for the life of the process and hosts Android file selection, offline content decoding, compass sensors, alarms and notification delivery. It requests no location, broad storage or internet access.
 - Keep all three schemas in `shared/schemas`. The host tests run on the JVM. Device tests cover migrations, settings, navigation, prayer layouts, a disposable JSON document and persistent rollback.
 - Android targets API 37 and supports API 26 and up. The Android verification scope excludes Apple compilation and distribution.
 
-## Cairo prayer preview
+## Prayer calculations
 
-Open **Prayer times** or **مواقيت الصلاة** from the bottom bar. The date and five times use Cairo civil time, regardless of device timezone. The next prayer is highlighted. After Isha a sixth row shows the following morning's Fajr. The operational date used by the shared rules rolls over at Fajr. At 00:30 on January 15 it is still January 14. The timetable itself always labels the civil date.
+Open **Prayers** or **الصلاة** from the bottom bar. The date and five times follow the chosen place’s civil time, regardless of device time zone. The next prayer is highlighted. After Isha a sixth row shows the following morning's Fajr. The operational date used by the shared rules rolls over at Fajr. At 00:30 on January 15 it is still January 14. The timetable itself always labels the civil date.
 
-The prototype fixes the location at 30.0444196° N, 31.2357116° E and uses `Africa/Cairo`. It requires no GPS or network access. The [legacy method 5 definition](https://api.aladhan.com/v1/methods) gives the Egyptian angles of 19.5° for Fajr and 17.5° for Isha. [Adhan Kotlin 0.0.7](https://github.com/batoulapps/adhan-kotlin/releases/tag/adhan2-v0.0.7) supports offline calculation in shared Kotlin, was released in June 2026, and uses an [MIT license](ADHAN-LICENSE.txt) included in the debug APK. Its Egyptian preset adds one minute at Dhuhr. The comparison covers two dates in Cairo. National validation remains open.
+The default city is Cairo at 30.0444196° N, 31.2357116° E and uses `Africa/Cairo`. It requires no GPS or network access. The [legacy method 5 definition](https://api.aladhan.com/v1/methods) gives the Egyptian angles of 19.5° for Fajr and 17.5° for Isha. [Adhan Kotlin 0.0.7](https://github.com/batoulapps/adhan-kotlin/releases/tag/adhan2-v0.0.7) supports offline calculation in shared Kotlin, was released in June 2026, and uses an [MIT license](ADHAN-LICENSE.txt) included in the debug APK. Its Egyptian preset adds one minute at Dhuhr. The comparisons cover two dates in Cairo and a winter day in Alexandria. National validation remains open.
 
 | Cairo fixture, 2026 | Fajr | Dhuhr | Asr | Maghrib | Isha |
 | --- | --- | --- | --- | --- | --- |
@@ -78,10 +81,10 @@ The prototype fixes the location at 30.0444196° N, 31.2357116° E and uses `Afr
 | [July 15, Al-Ahram](https://gate.ahram.org.eg/News/5769444.aspx) | 04:21 | 13:01 | 16:37 | 19:58 | 21:29 |
 | July 15, calculated | 04:21 | 13:02 | 16:37 | 19:58 | 21:29 |
 
-The shared regression checks allow one minute in either direction. They also check both Cairo DST transitions, the instant of Fajr, muted prayers, adjusted times and the next morning's Fajr. Compare additional dates against an official local timetable before using this for prayer alerts.
+The Cairo regression checks allow one minute in either direction. For Alexandria, the [January 15 reference](https://gate.ahram.org.eg/News/5455486.aspx) gives 05:27, 12:10, 15:01, 17:20 and 18:43. That check allows two minutes. They also check both Cairo DST transitions, the instant of Fajr, muted prayers, adjusted times and the next morning's Fajr. Compare additional dates against an official local timetable before using this for prayer alerts.
 
 ## One-time local test
 
 Choose **10 sec** or **1 min** and tap **Send test**. Android may ask for permission. Denying leaves nothing scheduled. Changing the delay while pending restarts the countdown. Mute cancels the pending test and removes its notification. Unmuting leaves it off until you request another test. The app requests a one-minute notification timeout. Android may keep it visible longer.
 
-Only one test is scheduled. The shared prayer plan does not automatically post alerts. The native demo uses a process timer and one [inexact Android alarm](https://developer.android.com/develop/background-work/services/alarms/schedule) with a common delivery guard. Android can defer a background alarm. A test more than two minutes late expires. Exact alarms, reboot recovery, recurring delivery, battery stress tests and Adhan audio are outside this proof of concept.
+Only one test is scheduled. Recurring alerts require explicit selection under Prayers → Alerts. The native demo uses a process timer and one [inexact Android alarm](https://developer.android.com/develop/background-work/services/alarms/schedule) with a common delivery guard. Android can defer a background alarm. A test more than two minutes late expires. See the Android guide for recurring alerts and Adhan playback.

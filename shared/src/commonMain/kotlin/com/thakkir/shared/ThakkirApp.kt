@@ -52,6 +52,7 @@ fun ThakkirApp(
     notificationsAllowed: Boolean = false,
     transfer: Transfer = Transfer.Idle,
     onBackup: (BackupAction) -> Unit = {},
+    device: Device = Device(),
     onLanguageChange: (AppLanguage) -> Unit,
 ) {
     val state by counter.state.collectAsState()
@@ -63,11 +64,14 @@ fun ThakkirApp(
             Column(Modifier.fillMaxSize().background(LocalPalette.current.card).navigationBarsPadding()) {
                 Box(Modifier.weight(1f).fillMaxWidth().background(Surface)) {
                     when (destination) {
-                        Destination.Sebha -> SebhaScreen(language, state, counter::increment, counter::reset, counter::retry) {
+                        Destination.Sebha -> SebhaScreen(language, state, counter, counter::increment, counter::reset, counter::retry) {
                             showLanguages(true)
                         }
                         Destination.Prayers -> PrayerScreen(language, reminder, onReminder,
+                            saved?.preferences?.practice ?: Practice(), counter, device, notificationsAllowed,
                             { navigate(Destination.Sebha) }, { showLanguages(true) })
+                        Destination.Quran -> if (saved != null) QuranScreen(language.rtl, saved.preferences.practice, counter, device.library)
+                        Destination.Adhkar -> if (saved != null) AdhkarScreen(language.rtl, saved.preferences.practice, counter, device.library)
                         Destination.Settings -> if (saved != null) {
                             SettingsScreen(language, saved, counter, { showLanguages(true) },
                                 notificationsAllowed, { onReminder(ReminderAction.Settings) }, transfer, onBackup)

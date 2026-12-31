@@ -1,6 +1,10 @@
 package com.thakkir.poc
 
 import android.Manifest
+import android.media.MediaPlayer
+import androidx.compose.runtime.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -27,6 +31,29 @@ import com.thakkir.shared.data.Theme
 class MainActivity : ComponentActivity() {
     private val app get() = application as ThakkirApplication
     private val reminder get() = app.reminder
+    private var foreground by mutableStateOf(false)
+    private var exact by mutableStateOf(false)
+    private var player by mutableStateOf<MediaPlayer?>(null)
+    private fun stopAudio() {
+        player?.release()
+        player = null
+    }
+
+    private fun preview() {
+        if (player != null) return stopAudio()
+        player = MediaPlayer.create(this, R.raw.adhan)?.apply {
+            setOnCompletionListener { stopAudio() }
+            setOnErrorListener { _, _, _ -> stopAudio(); true }
+            start()
+        }
+    }
+
+    override fun onPause() {
+        foreground = false
+        stopAudio()
+        super.onPause()
+    }
+
     private var allowed by mutableStateOf(false)
     private val create = registerForActivityResult(StartActivityForResult()) {
         app.backups.document(if (it.resultCode == RESULT_OK) it.data?.data else null, true)
@@ -67,6 +94,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        foreground = true
+        exact = app.prayers.exact
         reminder.reconcile()
         allowed = reminder.permitted()
     }
@@ -81,6 +110,29 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by counter.state.collectAsState()
             val saved = (state as? CounterState.Ready)?.preferences
+            val library by produceState<Library>(Library.Loading) {
+                value = withContext(Dispatchers.IO) { runCatching { loadQuran(applicationContext) }.getOrElse { Library.Error } }
+            }
+            val location = saved?.practice?.place
+            val alerts by app.prayers.config.collectAsState()
+            val failed by app.prayers.failed.collectAsState()
+            var compass by remember { mutableStateOf(false) }
+            var heading by remember { mutableStateOf<Float?>(null) }
+            if (location != null && foreground && compass) DisposableEffect(location) {
+                val sensor = Compass(this@MainActivity, location) { heading = it }
+                sensor.start()
+                onDispose { sensor.close() }
+            }
+            LaunchedEffect(location, alerts, foreground, saved?.language) {
+                if (location != null && foreground) withContext(Dispatchers.IO) {
+                    app.prayers.reconcile(location, saved.language.rtl)
+                }
+            }
+            val device = Device(library, alerts, app.prayers::save, exact, requestExact = {
+                if (Build.VERSION.SDK_INT >= 31) runCatching {
+                    startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:$packageName")))
+                }.onFailure { handleReminder(ReminderAction.Settings) }
+            }, heading = heading, compass = { compass = it }, playing = player != null, preview = ::preview, failed = failed)
             val language = saved?.language ?: app.initial
             var picking by rememberSaveable { mutableStateOf(false) }
             var destination by rememberSaveable { mutableStateOf(Destination.Sebha) }
@@ -100,7 +152,7 @@ class MainActivity : ComponentActivity() {
             }
             ThakkirApp(
                 language, counter, picking, { picking = it }, destination, { destination = it },
-                reminderState, ::handleReminder, allowed, transfer, ::backup, counter::language,
+                reminderState, ::handleReminder, allowed, transfer, ::backup, device, counter::language,
             )
         }
     }
