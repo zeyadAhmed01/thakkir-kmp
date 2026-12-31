@@ -30,11 +30,16 @@ Apple work is excluded by request. No cloud build environment is configured.
 
 The [Android guide](docs/PHASE-3.md) covers manual location and offline calculations, prayer history, recurring alerts and Adhan, Qibla, Adhkar, independent Sebha counters, and Quran reading, bookmarks and progress. See [offline content sources](docs/CONTENT.md) and [version 2 backups](docs/BACKUP.md).
 
+## Phase 4 • Daily life
+
+[Feature and test guide](docs/PHASE-4.md) · [Content provenance](docs/CONTENT.md) · [Backup recovery](docs/BACKUP.md)
+
+The Android development build adds calendar events and reminders, offline Hadith and supplications, a Khatmah plan, Prayer Journey, tasks, statistics, levels and eight achievements. Scoring is reversible. There are no estimated missed prayers or automatic point deductions for unrecorded days.
+
 ## Later milestones
 
 | Milestone | Deliverables and checks |
 | --- | --- |
-| 4 · Remaining features | Hijri calendar, Hadith, supplications, Khatmah, Prayer Journey, tasks, statistics and achievements. Review scoring, exemptions, missed-prayer estimates and voluntary targets before copying legacy rules. |
 | 5 · Release readiness | Verify software and content licensing, fonts, recordings and attributions. Test accessibility, offline launch, migration, performance and real-device behavior on Android. Verify ownership of the production identifier and signing keys before any release. |
 
 The development app includes a CC0 recording and a verified Quran snapshot. Long-running background delivery, production playback and religious content review remain release checks.

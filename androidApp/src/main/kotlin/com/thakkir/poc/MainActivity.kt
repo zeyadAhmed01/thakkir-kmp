@@ -128,14 +128,34 @@ class MainActivity : ComponentActivity() {
                     app.prayers.reconcile(location, saved.language.rtl)
                 }
             }
+            val enabled by app.planner.enabled.collectAsState()
+            val plannerFailed by app.planner.failed.collectAsState()
+            val scheduleData = remember(saved?.practice) { saved?.practice?.reminderData() }
+            LaunchedEffect(scheduleData, enabled, foreground, saved?.language) {
+                if (scheduleData != null && saved != null) withContext(Dispatchers.IO) {
+                    app.planner.reconcile(scheduleData, saved.language.rtl)
+                }
+            }
+            val planner = PlannerDevice(::lunarDate, enabled, app.planner::save,
+                loadBooks = { withContext(Dispatchers.IO) { runCatching { app.books }.getOrNull() } },
+                share = { content ->
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, content)
+                    }
+                    startActivity(Intent.createChooser(send, null))
+                }, copyText = { content ->
+                    getSystemService(android.content.ClipboardManager::class.java)
+                        ?.setPrimaryClip(android.content.ClipData.newPlainText("Thakkir", content))
+                }, failed = plannerFailed)
             val device = Device(library, alerts, app.prayers::save, exact, requestExact = {
                 if (Build.VERSION.SDK_INT >= 31) runCatching {
                     startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:$packageName")))
                 }.onFailure { handleReminder(ReminderAction.Settings) }
-            }, heading = heading, compass = { compass = it }, playing = player != null, preview = ::preview, failed = failed)
+            }, heading = heading, compass = { compass = it }, playing = player != null, preview = ::preview, failed = failed, planner = planner)
             val language = saved?.language ?: app.initial
             var picking by rememberSaveable { mutableStateOf(false) }
-            var destination by rememberSaveable { mutableStateOf(Destination.Sebha) }
+            var destination by rememberSaveable { mutableStateOf(if (intent.getBooleanExtra("planner", false)) Destination.More else Destination.Sebha) }
             val reminderState by reminder.state.collectAsState()
             val transfer by app.backups.state.collectAsState()
             BackHandler(enabled = picking || destination != Destination.Sebha) {

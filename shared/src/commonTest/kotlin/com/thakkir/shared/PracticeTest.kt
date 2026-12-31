@@ -59,7 +59,7 @@ class PracticeTest {
         assertFails { reviewBackup(s.exportJson().replace("2026-01-01", "2026-02-30"), s) }
         assertEquals("3:9", reviewBackup("""{"quranBookmark":{"surah":3,"ayah":9}}""", s).after.preferences.practice["last"])
         val old = Snapshot(5, Preferences())
-        assertEquals(old, reviewBackup(old.exportJson().replace("\"version\":2", "\"version\":1"), s).after)
+        assertEquals(old, reviewBackup(old.exportJson().replace("\"version\":3", "\"version\":1"), s).after)
         assertEquals(6236, chapterSizes.sum())
     }
 }

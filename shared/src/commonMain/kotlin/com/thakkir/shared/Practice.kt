@@ -72,7 +72,7 @@ internal fun readPractice(json: JsonObject): Practice {
             key.startsWith("counter/") -> isCounter(id) && id != "3" && v.toLong() >= 0L
             dayKey.matches(key) -> LocalDate.parse(key.substringBefore('/')).year > 0 && v == "1"
             dhikrKey.matches(key) -> LocalDate.parse(key.substringBefore('/')).year > 0 && v.toInt() in 0..9999
-            else -> false
+            else -> validPlanner(key, v, map)
         })
     }
     return Practice(place, map)
@@ -117,4 +117,5 @@ data class Device(
     val playing: Boolean = false,
     val preview: () -> Unit = {},
     val failed: Boolean = false,
+    val planner: PlannerDevice = PlannerDevice(),
 )

@@ -93,7 +93,7 @@ fun Snapshot.exportJson(): String {
     require(count >= 0)
     return buildJsonObject {
         put("format", FORMAT)
-        put("version", 2)
+        put("version", 3)
         putJsonObject("data") {
             put("count", count)
             put("settings", preferences.json())
@@ -133,7 +133,7 @@ private fun webData(root: JsonObject): JsonObject {
 
 internal fun decodeNative(root: JsonObject): Snapshot {
     require(root.keys == setOf("version", "format", "data"))
-    require(root.getValue("format").text() == FORMAT && root.getValue("version").countValue() in 1L..2L)
+    require(root.getValue("format").text() == FORMAT && root.getValue("version").countValue() in 1L..3L)
     val obj = root.getValue("data").jsonObject
     require(obj.keys == setOf("count", "settings", "legacy"))
     val legacy = obj.getValue("legacy").takeUnless { it is JsonNull }?.jsonObject

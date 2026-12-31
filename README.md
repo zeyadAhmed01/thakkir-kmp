@@ -10,6 +10,7 @@ Thakkir is an offline Kotlin Multiplatform app for daily worship. The Android de
 - **Prayers** shows local times, a prayer log, Qibla and opt-in reminders. Select a city or enter coordinates and a time zone manually. The silent test is independent of recurring alerts.
 - **Quran** searches by chapter name or number and supports references such as `2:255`. Bookmark, resume or mark verses read. Completed pages and surahs count only when all their verses have been marked.
 - **Adhkar** tracks morning, evening, post-prayer and custom items. Swipe the category row to find each prayer. Counts restart at local Fajr.
+- **More** opens Daily life. Use the dual calendar, custom events, reminders, tasks, Khatmah, Prayer Journey, searchable Arabic books, statistics and achievements. Read the [Phase 4 guide](docs/PHASE-4.md) for the scoring rules and verification scope.
 - See the [Android guide and verification notes](docs/PHASE-3.md) and [content notices](docs/CONTENT.md).
 - **Settings** switches language, follows the system theme or uses a light or dark palette, and offers larger text. The permissions row opens the app’s Android notification settings. Export and import use the local document picker.
 - The app uses Android’s system typefaces for Arabic shaping. The layout mirrors with the selected app language. Theme and text settings persist across launches. Back closes a preview or language picker first, then returns to Sebha from another tab.
@@ -32,7 +33,7 @@ The wrapper uses Gradle 9.4.1 with distribution verification. Use JDK 21, Androi
 
 ## Additional PC checks
 
-After the Gradle build, use Node.js 24 or newer to run `node --test tools/check-foundation.mjs tools/check-practice.mjs`. This runs the generated Room migration SQL on disposable SQLite databases and checks all three web export variants with synthetic browser storage. It also validates the offline assets and collection IDs. Node is optional for Android development.
+After the Gradle build, use Node.js 24 or newer to run `node --test tools/check-foundation.mjs tools/check-practice.mjs tools/check-planner.mjs`. This runs the generated Room migration SQL on disposable SQLite databases and checks all three web export variants with synthetic browser storage. It also validates the offline assets, collection IDs and prayer references. Node is optional for Android development.
 
 ## Device verification
 
@@ -44,10 +45,10 @@ adb install -r -t androidApp\build\outputs\apk\androidTest\debug\androidApp-debu
 adb shell am instrument -w com.thakkir.poc.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-The notification tests skip unless explicitly requested. The settings and backup tests use temporary data. The file round trip requires API 29 or newer. On a development install with [notification permission](https://developer.android.com/develop/ui/compose/notifications/notification-permission) granted and no active test, run the following to verify delay replacement, cancellation and a single post.
+The notification tests skip unless explicitly requested. The settings and backup tests use temporary data. The file round trip requires API 29 or newer. On a development install with all recurring alerts disabled, [notification permission](https://developer.android.com/develop/ui/compose/notifications/notification-permission) granted and no active test, run the following to verify delay replacement, cancellation and a single post.
 
 ```bat
-adb shell am instrument -w -e class com.thakkir.poc.ReminderTest,com.thakkir.poc.PracticeDeviceTest -e notification true com.thakkir.poc.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w -e class com.thakkir.poc.ReminderTest,com.thakkir.poc.PracticeDeviceTest,com.thakkir.poc.PlannerDeviceTest -e notification true com.thakkir.poc.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 With permission off, separately press **Send test** and deny the request. Verify the app reports that notifications are off and no test is pending. The Cairo screen test covers both languages and returns to the counter.

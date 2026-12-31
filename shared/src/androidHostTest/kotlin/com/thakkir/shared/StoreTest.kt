@@ -27,7 +27,7 @@ class StoreTest {
 
     @Test fun rollbackSurvivesFormatUpgrade() = runBlocking {
         val original = Snapshot(13, Preferences(AppLanguage.Arabic))
-        val rollback = original.exportJson().replace("\"version\":2", "\"version\":1")
+        val rollback = original.exportJson().replace("\"version\":3", "\"version\":1")
         val dao = MemoryDao(SebhaRow(count = 40, rollback = rollback))
         val store = SebhaCounter(dao)
         assertTrue(store.ready().canUndo)

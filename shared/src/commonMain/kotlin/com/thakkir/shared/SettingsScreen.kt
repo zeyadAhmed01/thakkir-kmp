@@ -167,7 +167,12 @@ internal fun ReviewDialog(ar: Boolean, review: Review, action: (BackupAction) ->
                 val log = practice.entries.keys.count { it.endsWith("/done") }
                 val summary = if (ar) "$city • علامات $bookmarks • صلوات $log" else
                     "$city • $bookmarks bookmarks • $log prayers"
-                return "$count • ${settings.language.nativeName} • ${settings.theme.label(ar)} • $text\n$summary"
+                val tasks = practice.entries.keys.count { it.startsWith("task/") }
+                val events = practice.entries.keys.count { it.startsWith("event/") }
+                val planner = if (tasks + events == 0 && practice["plan"] == null) "" else
+                    if (ar) "\nالمهام $tasks • المناسبات $events • صفحة الختمة ${practice.plan?.page ?: 0}"
+                    else "\n$tasks tasks • $events events • Khatmah page ${practice.plan?.page ?: 0}"
+                return "$count • ${settings.language.nativeName} • ${settings.theme.label(ar)} • $text\n$summary$planner"
             }
             listOf((if (ar) "الحالي" else "Current") to review.before,
                 (if (ar) "بعد الاستعادة" else "After restore") to review.after).forEach { (name, item) ->

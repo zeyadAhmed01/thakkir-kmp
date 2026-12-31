@@ -40,10 +40,16 @@ internal fun Page(title: String, ar: Boolean, close: (() -> Unit)? = null, body:
 }
 
 @Composable
-internal fun Sheet(title: String, ar: Boolean, close: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+internal fun Sheet(title: String, ar: Boolean, close: () -> Unit, scrollKey: Any? = Unit, content: @Composable ColumnScope.() -> Unit) {
     Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
         Page(title, ar, close) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 14.dp),
+            val position = rememberScrollState()
+            val focus = androidx.compose.ui.platform.LocalFocusManager.current
+            if (scrollKey != Unit) LaunchedEffect(scrollKey) {
+                focus.clearFocus(force = true)
+                position.scrollTo(0)
+            }
+            Column(Modifier.fillMaxSize().verticalScroll(position).padding(vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
         }
     }

@@ -12,8 +12,8 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 6
-        versionName = "0.3.0-dev"
+        versionCode = 7
+        versionName = "0.4.0-dev"
     }
 
     sourceSets.getByName("androidTest").assets.directories.add("../shared/schemas")
@@ -27,6 +27,7 @@ android {
 
 dependencies {
     implementation(libs.activity.compose)
+    implementation(libs.datetime)
     androidTestImplementation(libs.sqlite.bundled)
     androidTestImplementation(libs.compose.test)
     // Older transitive Espresso releases fail on Android 17 before the first UI assertion.

@@ -76,6 +76,12 @@ internal fun ChooseBeads(ar: Boolean, p: Practice, counter: SebhaCounter, base: 
             }
             Pill(ar.tr("+ New dhikr", "+ ذكر جديد"), "newDhikr", false) { add = true }
         }
+        val day = currentDay(p.place)
+        val tasks = p.goals().filter { it.kind == TaskKind.Tasbeeh && it.active(day) && p["archived/${it.id}"] == null }
+        if (tasks.isNotEmpty()) {
+            Heading(ar, ar.tr("Tasbeeh tasks", "مهام التسبيح"))
+            tasks.forEach { GoalCard(ar, p, counter, it, day, archive = false) }
+        }
         (p.personal("name") + beads).forEach { item ->
             val id = item.id.toString()
             val n = if (id == "3") base else p.count("counter/$id")

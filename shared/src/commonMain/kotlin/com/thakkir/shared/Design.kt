@@ -69,7 +69,8 @@ enum class Destination(val tag: String, val en: String, val ar: String) {
     Prayers("prayers", "Prayers", "الصلاة"),
     Quran("quran", "Quran", "القرآن"),
     Adhkar("adhkar", "Adhkar", "الأذكار"),
-    Settings("settingsTab", "Settings", "الإعدادات"),
+    More("more", "More", "المزيد"),
+    Settings("settingsTab", "Settings", "الضبط"),
 }
 
 @Composable
@@ -125,6 +126,11 @@ internal fun Navigation(ar: Boolean, current: Destination, go: (Destination) -> 
                                     repeat(8) { drawCircle(color, 3.5f*r, radial(it, 8, 6f), style = Stroke(1.3f*r)) }
                                     drawCircle(color, 2*r)
                                 }
+                                Destination.More -> {
+                                    for (x in listOf(-1, 1)) for (y in listOf(-1, 1)) {
+                                        drawCircle(color, 3.3f*r, center + Offset(x*5*r, y*5*r), style = stroke)
+                                    }
+                                }
                                 Destination.Settings -> {
                                     drawCircle(color, 7.7f*r, style = stroke)
                                     drawCircle(color, 3f*r, style = stroke)
@@ -134,7 +140,7 @@ internal fun Navigation(ar: Boolean, current: Destination, go: (Destination) -> 
                         }
                     }
                     BasicText(if (ar) screen.ar else screen.en,
-                        style = typeStyle(ar, 13, color, selected).copy(textAlign = TextAlign.Center))
+                        style = typeStyle(ar, 12, color, selected).copy(textAlign = TextAlign.Center))
                 }
             }
         }

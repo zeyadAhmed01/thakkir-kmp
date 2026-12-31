@@ -72,6 +72,8 @@ fun ThakkirApp(
                             { navigate(Destination.Sebha) }, { showLanguages(true) })
                         Destination.Quran -> if (saved != null) QuranScreen(language.rtl, saved.preferences.practice, counter, device.library)
                         Destination.Adhkar -> if (saved != null) AdhkarScreen(language.rtl, saved.preferences.practice, counter, device.library)
+                        Destination.More -> if (saved != null) MoreScreen(language.rtl, saved.preferences.practice,
+                            saved.count, counter, device, notificationsAllowed) { onReminder(ReminderAction.Settings) }
                         Destination.Settings -> if (saved != null) {
                             SettingsScreen(language, saved, counter, { showLanguages(true) },
                                 notificationsAllowed, { onReminder(ReminderAction.Settings) }, transfer, onBackup)

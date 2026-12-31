@@ -1,6 +1,6 @@
 # Behavior inventory and migration decisions
 
-Phase 3 builds on the Android foundation. See [verification scope](PHASE-3.md). A planned feature remains open until its acceptance check passes on Android. Web behavior is evidence, not approval of religious or scoring policy.
+See [Phase 3](PHASE-3.md) and [Phase 4](PHASE-4.md) for Android behavior and test scope. A planned feature remains open until its acceptance check passes on Android. Web behavior is evidence, not approval of religious or scoring policy.
 
 ## Source comparison
 
@@ -23,19 +23,21 @@ Compared the original root `src` and workspace `apps/web/src` by relative path a
 | App store and migration | Read the old state or v2 data/state envelope without deleting the original. | Foundation | Test preview, malformed input, cancel, import, export, restart, rollback, stale review and database upgrades. |
 | Home, prayer slice | Five fard statuses, sunnah, adhkar, location, makeup, voluntary prayer and fasting. Operational day changes at Fajr. | Per-day log, manual corrections and Fajr boundary | Midnight and Fajr tested. Next verify idempotent daily rollover, undo and historical totals. |
 | Prayer schedule, AlAdhan client | Method 5 baseline, manual city, GPS only by consent, local zone, DST and Qibla. | City presets, manual coordinates and Qibla | Two Cairo fixtures tested. Compare additional cities and orientations to independent references. |
-| Notification planner and scheduler | Prayer at start, Iqamah +15 min, Ramadan Taraweeh +45 after Isha, previous evening fasting prompt at 20:00, tasks 09:00/21:00 and event-specific times. | Prayer, early and Iqamah alerts in 3. Calendar and tasks in 4 | Denial, time change, mute and a silent notification checked. Test deduplication, reboot, battery restrictions and tomorrow's Fajr before release. |
-| Sebha and tasks | Built-in and custom dhikr, goals and task counters. Web awards one point per tap and completion bonuses of 10 or 50 for tasks. | Independent goals and counters. Task association in 4 | Burst, cancel, reset and restart tested. Add independent progress and no duplicate bonuses. |
+| Notification planner and scheduler | Prayer at start, Iqamah +15 min, Ramadan Taraweeh +45 after Isha, previous evening fasting prompt at 20:00, tasks 09:00/21:00 and event-specific times. | Separate prayer and planner alert preferences | Denial, time change, mute and a silent notification checked. Test deduplication, reboot, battery restrictions and tomorrow's Fajr before release. |
+| Sebha and tasks | Built-in and custom dhikr, goals and task counters. Web awards one point per tap and completion bonuses of 10 or 50 for tasks. | Independent goals and a shared tasbeeh task counter | Burst, cancel, reset and restart tested. Task progress is shared with the picker. Reversal removes the matching bonus. |
 | Adhkar and post-prayer Adhkar | Morning, evening, per-prayer counts, custom content and completion. | Daily lists, post-prayer groups and custom counts | Test separation of daily and per-prayer progress, repeated completion, RTL and reset boundaries. |
 | Quran and audio context | Reader, pages and surahs read, bookmarks, preferred reciter, playback position. | Offline reading, resume, marks and progress. Reciter audio deferred | Verify content licensing, integrity, resume and offline behavior. |
-| Khatmah and reading goals | Start date, target days, last page and completion count. | Archive only, 4 | Check final page, restart and day rollover. |
-| Calendar and fasting | Hijri/Gregorian dates, user events, recurring fast reminders including white days, Ashura and Arafah. | Archive only, 4 | Verify local dates and calendar authority before sending reminders. |
-| Hadith and supplications | Browse and read Arabic collections. | 4 | Verify texts, references, redistribution rights, search and offline availability. |
-| Journey and profile | Regular and gradual targets, missed prayers and makeup, struggling mode, streak grace and plant health. | Archive only, 4 | Verify each goal and recovery path after owner decisions below. |
-| Tasks and gamification | Ranges, repeats, counts, completion and points. Bronze, silver at 50,000, gold at 250,000 and diamond at 2,000,000. | Archive only, 4 | Verify repeat rollover, level boundaries and reversal without duplicate awards. |
-| Statistics, badges and history | Daily snapshots, achievements and streaks including masjid streak. | Archive only, 4 | Recompute against a fixed history and check missing days. |
+| Khatmah and reading goals | Start date, target days, last page and completion count. | 604-page plan, targets, restart and corrections | Check final page, restart and day rollover. |
+| Calendar and fasting | Hijri/Gregorian dates, user events, recurring fast reminders including white days, Ashura and Arafah. | Umm al-Qura, date adjustment, events and opt-in reminders | Verify local dates and calendar authority before sending reminders. |
+| Hadith and supplications | Browse and read Arabic collections. | Offline Bukhari, Muslim, Quran and supplication sections | Verify texts, references, redistribution rights, search and offline availability. |
+| Journey and profile | Regular and gradual targets, missed prayers and makeup, struggling mode, streak grace and plant health. | Regular, gradual and recovery modes with manual targets | Verify each goal and recovery path after owner decisions below. |
+| Tasks and gamification | Ranges, repeats, counts, completion and points. Bronze, silver at 50,000, gold at 250,000 and diamond at 2,000,000. | Daily and range goals with reversible progress | Verify repeat rollover, level boundaries and reversal without duplicate awards. |
+| Statistics, badges and history | Daily snapshots, achievements and streaks including masjid streak. | Weekly history, aggregate statistics and eight derived badges | Recompute against a fixed history and check missing days. |
 | Mobile scaffold | Authentication, analytics, synchronization and native integrations existed as infrastructure. | Local-only Android by default | No remote dependency, account or network permission. Review separately before adding services. |
 
-## Owner decisions before porting sensitive rules
+## Sensitive rules to review before release
+
+The [development defaults](PHASE-4.md) use manual targets and positive awards only. The following legacy choices remain subject to review.
 
 - The old missed-prayer estimate assumes age ten. Decide whether estimates should exist and who supplies the starting date. Do not infer liability during import.
 - The Ramadan rollover deducts 1,000 points for an unchecked fast. Distinguish unrecorded days, valid exemptions and voluntary tracking before introducing deductions.

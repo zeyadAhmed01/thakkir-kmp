@@ -110,7 +110,7 @@ internal fun QuranScreen(ar: Boolean, p: Practice, counter: SebhaCounter, librar
 }
 
 @Composable
-private fun Reader(ar: Boolean, start: String, p: Practice, chapters: List<Surah>, counter: SebhaCounter,
+internal fun Reader(ar: Boolean, start: String, p: Practice, chapters: List<Surah>, counter: SebhaCounter,
     jump: (String) -> Unit, close: () -> Unit) {
     val number = start.substringBefore(':').toInt()
     val chapter = chapters[number - 1]

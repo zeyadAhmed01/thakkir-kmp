@@ -6,6 +6,8 @@ import com.thakkir.shared.data.Preferences
 import com.thakkir.shared.data.createSebhaCounter
 
 class ThakkirApplication : Application() {
+    internal val planner by lazy { PlannerAlarms(this) }
+    internal val books by lazy { readBooks(this) }
     internal val prayers by lazy { PrayerAlarms(this) }
     internal val reminder by lazy { TestReminder(this) }
     internal val initial by lazy {
