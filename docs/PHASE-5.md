@@ -78,6 +78,12 @@ The measured RC APK was 10,167,135 bytes versus 21,228,938 bytes for the Dev APK
 
 On the signed RC, the counter survived replacement of the earlier candidate and process restarts. Android notification permission remained off for this package. The automated suite ran on the Dev variant. Device identifiers, captures, local test keys, APKs, AABs, mapping files and raw logs stay outside Git.
 
+### Follow-up RC interface check
+
+After the clean signed rebuild and in-place update, the RC cold-started in 1,138 ms (Activity Manager TotalTime, one sample). The Arabic home showed a zero counter, which remained zero after force-stop and restart. The six bottom tabs opened. The Quran index and Al-Fatiha reader rendered Arabic text and controls. Settings and the privacy/license page opened, and switching to English changed the interface to left-to-right. Arabic was restored before leaving the app. Notification permission stayed off and no reminders were sent.
+
+A release-target Compose instrumentation run was attempted with the signed test APK. The runner stopped before test assertions because R8 removed `androidx.compose.ui.platform.InfiniteAnimationPolicy` from the optimized RC process. The 18-test automated suite passed on Dev. The release-target Compose test remains blocked by this test-runtime and R8 mismatch. App-only UI hierarchy captures, local builds and test logs remain on the workstation.
+
 ## Review boundaries
 
 [Content register and samples](CONTENT.md) · [Privacy and data flow](../PRIVACY.md) · [Third-party notices](../androidApp/src/main/assets/licenses)
@@ -90,3 +96,4 @@ The release pre-build compares the resolved runtime module coordinates with the 
 2. Obtain qualified review of the religious material, references, frequency, date assumptions and local prayer times. Review applicable third-party terms for the intended distribution.
 3. Complete a [TalkBack walkthrough](https://developer.android.com/develop/ui/compose/accessibility/testing), test a magnetic compass on equipped hardware, and run on older Android versions and a physical 16 KB page-size device.
 4. Verify audible Adhan behavior, reboot recovery, exact alarm permission changes and extended [idle and battery restrictions](https://developer.android.com/training/monitoring-device-state/doze-standby) on a dedicated device. Do not rely on a short foreground or stopped-activity test for overnight delivery.
+
