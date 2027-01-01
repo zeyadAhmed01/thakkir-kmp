@@ -82,7 +82,11 @@ On the signed RC, the counter survived replacement of the earlier candidate and 
 
 After the clean signed rebuild and in-place update, the RC cold-started in 1,138 ms (Activity Manager TotalTime, one sample). The Arabic home showed a zero counter, which remained zero after force-stop and restart. The six bottom tabs opened. The Quran index and Al-Fatiha reader rendered Arabic text and controls. Settings and the privacy/license page opened, and switching to English changed the interface to left-to-right. Arabic was restored before leaving the app. Notification permission stayed off and no reminders were sent.
 
-A release-target Compose instrumentation run was attempted with the signed test APK. The runner stopped before test assertions because R8 removed `androidx.compose.ui.platform.InfiniteAnimationPolicy` from the optimized RC process. The 18-test automated suite passed on Dev. The release-target Compose test remains blocked by this test-runtime and R8 mismatch. App-only UI hierarchy captures, local builds and test logs remain on the workstation.
+A release-target Compose instrumentation run was attempted with the signed test APK. The runner stopped before test assertions because R8 removed `androidx.compose.ui.platform.InfiniteAnimationPolicy` from the optimized RC process. The 18-test automated suite passed on Dev. The RC-specific Compose test is deferred from local phase completion. App-only UI hierarchy captures, local builds and test logs remain on the workstation.
+
+## Local phase completion
+
+Phase 5 is complete for local Android evaluation. This does not approve a production package or distribution. The original application ID stays reserved, and no new cloud build or Firebase environment was created. The original Firebase project was not changed. Production gates remain listed below.
 
 ## Review boundaries
 
@@ -96,4 +100,5 @@ The release pre-build compares the resolved runtime module coordinates with the 
 2. Obtain qualified review of the religious material, references, frequency, date assumptions and local prayer times. Review applicable third-party terms for the intended distribution.
 3. Complete a [TalkBack walkthrough](https://developer.android.com/develop/ui/compose/accessibility/testing), test a magnetic compass on equipped hardware, and run on older Android versions and a physical 16 KB page-size device.
 4. Verify audible Adhan behavior, reboot recovery, exact alarm permission changes and extended [idle and battery restrictions](https://developer.android.com/training/monitoring-device-state/doze-standby) on a dedicated device. Do not rely on a short foreground or stopped-activity test for overnight delivery.
+
 

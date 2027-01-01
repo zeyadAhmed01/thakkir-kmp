@@ -40,4 +40,7 @@ The Android development build adds calendar events and reminders, offline Hadith
 
 [Local candidate, signing, verification and remaining release checks](docs/PHASE-5.md) · [Privacy](PRIVACY.md) · [MIT license](LICENSE)
 
-Thakkir RC is a separately signed, optimized local test build. This milestone covers dependency and content checks, offline notices, accessibility, migration, package verification and measurements on Android. The production identifier remains reserved. Do not distribute a production update until signing continuity, content review and the device checks in the release guide are complete.
+**Complete for local Android evaluation.** Thakkir RC is a separately signed, optimized local test build. The build, package checks and phone evaluation are complete. Dev instrumentation, host and Node checks passed. The release-target Compose instrumentation test is deferred; its R8 test-runtime issue is recorded in the release guide. Builds, signing material and phone captures stay local.
+
+No cloud build or Firebase environment was created. The original app and its existing Firebase project were not changed. The production identifier remains reserved. Production distribution still requires the historical signing identity, qualified content review, TalkBack and older-device checks, and dedicated-device alarm, reboot and idle testing listed in the release guide.
+
